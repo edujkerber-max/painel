@@ -120,6 +120,12 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 #dM td.hj i{background:#1c1a12}
 #pR #bN{right:140px;background:#d9a441;color:#14110a;font-weight:bold}
 #clima{cursor:pointer}
+#bS{position:absolute;left:356px;top:30px;height:66px;width:138px;padding:0;font-size:18px;line-height:24px}
+.dN button.fim{display:none}
+.rs{padding:9px 0;border-bottom:1px solid #2a3b34;font-size:19px;line-height:26px}
+.rs button{height:42px;padding:0 12px;margin:4px 8px 4px 0;font-size:18px}
+.rs.nt{position:relative;padding:12px 110px 12px 0;min-height:52px}
+.rs.nt button{position:absolute;right:0;top:4px;margin:0}
 #cx textarea.nt{height:150px;font-size:20px;line-height:26px;font-family:inherit}
 .pv td,.pv th{padding:7px 6px 7px 0;font-size:19px;line-height:26px}
 .pv th{font-size:16px;color:#ffc85c}
@@ -144,7 +150,7 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 </style>
 </head>
 <body>
-<div id="topo"><div id="hora">--:--</div><div id="data"></div><div id="clima"><div id="temp"></div><div id="ceu"></div></div></div>
+<div id="topo"><div id="hora">--:--</div><div id="data"></div><button id="bS">📋 Resumo<br>do dia</button><div id="clima"><div id="temp"></div><div id="ceu"></div></div></div>
 <div class="pn" id="pK"></div>
 <div class="pn" id="pF"></div>
 <div class="pn" id="pT"><h2>Tratamentos</h2><button id="bT">Editar</button><div class="rol" id="lT"></div></div>
@@ -341,6 +347,22 @@ abrir('<h2>📝 '+(o?'Anotação':'Anotar')+'</h2><label for="nx">O que acontece
 function salvNota(i){var o=i?por(db.nts,i):null,x=val('nx').substr(0,1000),h=horas(val('nh').substr(0,5)),d=val('nd'),g=por(db.pes,$('np').value);
 if(!x)return erro('Escreva a anotação.');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return erro('Confira o dia.');if(!h||h.length!==1)return erro('Confira a hora.');if(dt(d,h[0])>new Date())return erro('Esse horário ainda não chegou.');
 if(!o){o={id:nid(),pn:'Casa'};db.nts.push(o);}if($('np').value!==(o.p||'')||!o.p){o.p=$('np').value;o.pn=g?g.n:'Casa';}o.tx=x;o.dia=d;o.t=h[0];muda(o.id);gravar();fechar();}
+// Resumo de um dia, com setas para passar pelos dias
+var resV=0;
+function doDiaL(a,di,f){var r=[],i;for(i=0;i<a.length;i++)if(a[i].dia===di&&(!f||f(a[i])))r.push(a[i]);return r.sort(function(u,v){return u.t<v.t?-1:u.t>v.t?1:0;});}
+function resumo(){var ag=new Date(),d=mais(ag,resV),di=iso(d),x,i,j,k,g=comCoco(),l,y,nm=[],n=0,c,m,p,at;
+x='<div class="dN"><button data-a="rd" data-i="-1"'+(resV<=-119?' class="fim"':'')+'>‹</button>'+(resV===0?'Hoje, ':resV===-1?'Ontem, ':DS[d.getDay()].substr(0,3)+', ')+d.getDate()+' de '+MS[d.getMonth()]+'<button data-a="rd" data-i="1"'+(resV>=0?' class="fim"':'')+'>›</button></div>';
+function bts(l,f){var s='',q;for(q=0;q<l.length;q++)s+='<button data-a="aj" data-i="'+l[q].id+'">'+f(l[q])+'</button>';return s;}
+for(i=0;i<g.length;i++)nm.push(g[i].n);for(i=0;i<db.coc.length;i++)if(db.coc[i].dia===di&&nm.indexOf(db.coc[i].pn)<0)nm.push(db.coc[i].pn);for(i=0;i<db.ref.length;i++)if(db.ref[i].dia===di&&nm.indexOf(db.ref[i].pn)<0)nm.push(db.ref[i].pn);
+for(i=0;i<nm.length;i++){y=function(o){return o.pn===nm[i];};c=doDiaL(db.coc,di,y);l=doDiaL(db.ref,di,y);n+=c.length+l.length;x+='<h3>'+esc(nm[i])+'</h3>';
+for(j=0;j<RF.length;j++){k=[];for(m=0;m<l.length;m++)if(l[m].tp===RF[j][0])k.push(l[m]);if(k.length)x+='<div class="rs">'+RF[j][1]+' '+RF[j][2]+': <b>'+k.length+'</b><br>'+bts(k,function(o){return o.t+(o.o?' '+esc(o.o):'');})+'</div>';}
+x+=c.length?'<div class="rs">💩 Cocô: <b>'+c.length+'</b><br>'+bts(c,function(o){return o.t;})+'</div>':'';if(!c.length&&!l.length)x+='<p>Nada anotado.</p>';else if(!c.length)x+='<div class="rs">💩 Cocô: nenhum anotado</div>';}
+l=doDiaL(db.reg,di);n+=l.length;x+='<h3>💊 Remédios</h3>';for(i=0;i<l.length;i++)x+='<div class="rs nt"><b>'+l[i].t+'</b> '+esc(l[i].pn)+' · '+esc(l[i].mn)+' · '+esc(l[i].x)+'<button data-a="aj" data-i="'+l[i].id+'">Ajustar</button></div>';
+at='';k=vagas(di);for(i=0;i<k.length;i++){if(regDe(k[i].k)||dt(di,k[i].h)>ag)continue;m=por(db.med,k[i].t.m);p=por(db.pes,k[i].t.p);if(m&&p)at+='<div class="rs" style="color:#ffb199"><b>'+k[i].h+'</b> '+esc(p.n)+' · '+esc(m.n)+' · dose do tratamento sem marcar</div>';}
+x+=at;if(!l.length&&!at)x+='<p>Nenhum anotado.</p>';
+l=doDiaL(db.nts,di);n+=l.length;x+='<h3>📝 Anotações</h3>';for(i=0;i<l.length;i++)x+='<div class="rs nt"><b>'+l[i].t+'</b> '+esc(l[i].pn)+': '+esc(l[i].tx).replace(/\n/g,'<br>')+'<button data-a="nota" data-i="'+l[i].id+'">Abrir</button></div>';if(!l.length)x+='<p>Nenhuma.</p>';
+l=doDia(d);if(l.length){x+='<h3>📅 Agenda</h3>';for(i=0;i<l.length;i++)x+='<div class="rs">'+(l[i].h?'<b>'+l[i].h+'</b> ':'')+esc(l[i].t)+'</div>';}
+abrir(x+'<div class="bs">'+bt('fechar','','','Voltar ao painel','main')+(resV?bt('rd','','0','Ir para hoje'):'')+'</div>');}
 // Previsão completa
 var prev=null;
 function ico(c,h){var n=h!==undefined&&(h<6||h>=18);return c<3?(c<2?(n?'🌙':'☀️'):(n?'☁️':'⛅')):c<50?'☁️':c<95?'☔':'⚡';}
@@ -361,7 +383,7 @@ function acao(e){var b=e.target;while(b&&b!==this&&!(b.getAttribute&&b.getAttrib
 var a=b.getAttribute('data-a'),q=b.getAttribute('data-q'),i=b.getAttribute('data-i'),m,p,t,k,o,z,d;
 if(a==='fechar')fechar();else if(a==='lista')lista(q);else if(a==='novo')form(q);else if(a==='ed')form(q,i);else if(a==='salvar')salvar(q,i);else if(a==='copia')copia();else if(a==='pes')pessoas();else if(a==='salvpes')salvPes();
 else if(a==='cm'){calM+=+i;calendario();}else if(a==='cd'){var sy=$('modal').scrollTop;calD=i;calendario();$('modal').scrollTop=sy;}else if(a==='pega')pegar(i);else if(a==='refe'){lan=[];refeicao(i);}else if(a==='opl'){z=lan.indexOf(i);if(z>=0)lan.splice(z,1);else lan.push(i);b.className='op'+(z>=0?'':' on');}else if(a==='comeu')comeu(b,q,i);else if(a==='histref')histRef();else if(a==='coco')coco(i);else if(a==='cocosim')coco(i,true);else if(a==='histcoco')histCoco();else if(a==='brief')briefing();else if(a==='liga')ligar();else if(a==='desliga'){db.cod='';envErr='';gravar();briefing('Desconectado. O que já foi enviado continua no banco.');}else if(a==='testar'){enviar(function(ok,e){briefing(ok?'Enviado.':e);});}
-else if(a==='nota')nota(i);else if(a==='salvnota')salvNota(i);else if(a==='cada')cada(+i);else if(a==='aj')ajustar(i);else if(a==='salvaj')salvAj(i);else if(a==='apagar')apagar(q,i,b);
+else if(a==='nota')nota(i);else if(a==='rd'){resV=+i?Math.max(-119,Math.min(0,resV+(+i))):0;resumo();}else if(a==='salvnota')salvNota(i);else if(a==='cada')cada(+i);else if(a==='aj')ajustar(i);else if(a==='salvaj')salvAj(i);else if(a==='apagar')apagar(q,i,b);
 else if(a==='tomou'){m=por(db.med,i);p=por(db.pes,b.getAttribute('data-p'));if(confirma(b,i+p.id,cedo(m,p.id))){z=dose(m,p.id);anotar(m,p,z,qtd(z,m.u));}}
 else if(a==='vaga'){k=b.getAttribute('data-k');t=por(db.tra,k.split('|')[1]);m=por(db.med,t.m);p=por(db.pes,t.p);if(regDe(k))return;o=cedo(m,p.id);
 if(o){abrir('<h2>'+esc(p.n)+' · '+esc(m.n)+'</h2><p>'+esc(o)+'.</p><div class="bs">'+'<button class="warn" data-a="vagasim" data-k="'+k+'">Anotar mesmo assim</button>'+bt('fechar','','','Cancelar','main')+'</div>');}else anotar(m,p,t.q,t.d||qtd(t.q,m.u),k);}
@@ -371,7 +393,7 @@ else if(a==='tirar'){if(conf!==i){conf=i;b.innerHTML='Toque de novo para apagar'
 else if(a==='min'){o=horas(val('ah').substr(0,5));if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(val('ad')))return;d=dt(val('ad'),o[0]);d=new Date(d.getTime()+(+i)*60000);$('ah').value=hm(d);$('ad').value=iso(d);}
 else if(a==='rest'){o=null;try{o=JSON.parse($('fc').value);}catch(x){}if(!valido(o))return erro('Este texto não é uma cópia válida.');if(conf!=='rest'){conf='rest';b.innerHTML='Toque de novo para substituir tudo';return;}o=migrar(o);o.cod=db.cod;db=o;gravar();fechar();}}
 $('pK').onclick=$('pF').onclick=$('lT').onclick=$('lC').onclick=$('lR').onclick=$('cx').onclick=$('barra').onclick=acao;
-$('bT').onclick=function(){lista('tra');};$('bC').onclick=function(){lista('med');};$('bA').onclick=function(){deCal=false;lista('age');};$('bK').onclick=function(){calM=0;calD='';calendario();};$('bR').onclick=historico;$('bN').onclick=function(){nota('');};$('clima').onclick=previsao;
+$('bT').onclick=function(){lista('tra');};$('bC').onclick=function(){lista('med');};$('bA').onclick=function(){deCal=false;lista('age');};$('bK').onclick=function(){calM=0;calD='';calendario();};$('bR').onclick=historico;$('bN').onclick=function(){nota('');};$('clima').onclick=previsao;$('bS').onclick=function(){resV=0;resumo();};
 function ceu(c){return c===0?'céu limpo':c<3?'poucas nuvens':c===3?'nublado':c<50?'neblina':c<60?'garoa':c<70?'chuva':c<80?'frio intenso':c<83?'pancadas de chuva':'temporal';}
 // O iPad antigo recusa o certificado do serviço de clima; por isso tenta antes pelo banco da casa.
 var CA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkdnJnanFodWZpanB3Zmp2ZmViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzk3NjUsImV4cCI6MjExMzkxNTc2NX0.w9058T4doDODhB8ilos_IZF3MugDG8uvfJBJib7o-IU';
@@ -408,7 +430,7 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612270945';
+var VER='202612270955';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
