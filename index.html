@@ -378,6 +378,13 @@ $('desc').onclick=function(e){var b=e.target,m=b.getAttribute&&b.getAttribute('d
 document.addEventListener('touchstart',mexe,false);document.addEventListener('mousedown',mexe,false);document.addEventListener('keydown',mexe,false);
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;})();
 relogio();pintar();clima();
+// Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
+var VER='202612270125';
+function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
+x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
+if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
+x.send();}catch(e){}}
+setTimeout(versao,25000);setInterval(versao,900000);
 setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,1800000);setInterval(enviar,300000);setTimeout(enviar,3000);
 })();
 </script>
