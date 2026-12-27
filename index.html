@@ -90,7 +90,33 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #4d6b60;vert
 #barra{display:none;position:fixed;left:0;right:0;bottom:0;background:#f3eee1;color:#14211d;z-index:4;padding:12px 250px 12px 28px;min-height:72px;font-size:19px;line-height:24px}
 #barra button{position:absolute;top:12px;right:28px;color:#f3eee1}
 #barra button+button{right:146px}
+#desc{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0b1512;z-index:8;cursor:pointer;overflow:hidden}
+#dE{position:absolute;left:36px;top:0;bottom:0;width:43%;padding-top:70px}
+#dH{font-size:158px;line-height:150px;letter-spacing:-6px}
+#dD{font-size:27px;line-height:34px;margin-top:8px}
+#dT{font-size:80px;line-height:84px;margin-top:38px}
+#dC{font-size:23px;line-height:31px;color:#e6efe6}
+#dA{margin-top:26px;font-size:21px;line-height:28px;font-weight:bold}
+#dA div{margin-bottom:8px}
+#dA .at{background:#a33a1d;border-radius:8px;padding:9px 14px}
+#dM{position:absolute;right:30px;top:62px;width:50%}
+#dM table{table-layout:fixed;font-size:27px;line-height:34px}
+#dM th,#dM td{border:0;text-align:center;padding:0;vertical-align:middle}
+#dM th{font-size:19px;height:40px;color:#ffc85c}
+#dM td{height:76px}
+#dM td b{display:block;width:62px;height:62px;line-height:56px;margin:0 auto;border-radius:31px;font-weight:normal;position:relative}
+#dM td.hj b{background:#ffc85c;color:#1c1a12;font-weight:bold}
+#dM td i{position:absolute;left:27px;bottom:7px;width:8px;height:8px;border-radius:4px;background:#7fd1ff}
+#dM td.hj i{background:#1c1a12}
+.dN{position:relative;height:64px;text-align:center;font-size:28px;line-height:60px;font-weight:bold}
+.dN button{position:absolute;top:0;left:0;width:76px;height:60px;padding:0;font-size:44px;line-height:52px}
+.dN button+button{left:auto;right:0}
 @media (orientation:portrait){
+#dE{left:40px;right:40px;width:auto;bottom:auto;padding-top:36px}
+#dT{position:absolute;right:0;top:36px;margin:0;text-align:right}
+#dC{position:absolute;right:0;top:122px;text-align:right}
+#dA{margin-top:16px;max-height:158px;overflow:hidden}
+#dM{left:40px;right:40px;width:auto;top:410px}
 #pT,#pC,#pR,#pA{left:0;right:0;width:100%;border-left:0}
 #pT{top:322px;height:204px}#pC{top:526px;height:234px;bottom:auto}
 .semT #pT{height:100px}.semT #pC{top:422px;height:338px}
@@ -108,6 +134,7 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #4d6b60;vert
 <div class="pn" id="pR"><h2>Tomados hoje</h2><button id="bR">Histórico</button><div class="rol" id="lR"></div></div>
 <div class="pn" id="pA"><h2>Agenda</h2><button id="bA">Editar</button><div class="rol" id="lA"></div></div>
 <div id="barra"></div>
+<div id="desc"><div id="dE"><div id="dH"></div><div id="dD"></div><div id="dT"></div><div id="dC"></div><div id="dA"></div></div><div id="dM"></div></div>
 <div id="modal"><div id="cx"></div></div>
 <script>
 (function(){
@@ -308,9 +335,31 @@ try{x.open('GET',direto?'https://api.open-meteo.com/v1/forecast?latitude='+LAT+'
 x.timeout=20000;if(!direto){x.setRequestHeader('apikey',CA);x.setRequestHeader('Authorization','Bearer '+CA);}
 x.onload=function(){try{var o=JSON.parse(x.responseText),t=Math.round(o.current.temperature_2m);if(isNaN(t))throw 0;$('temp').innerHTML=t+'°';$('ceu').innerHTML=ceu(o.current.weather_code)+'<br>mín. '+Math.round(o.daily.temperature_2m_min[0])+'° · máx. '+Math.round(o.daily.temperature_2m_max[0])+'°<br>chuva '+Math.round(o.daily.precipitation_probability_max[0])+'%';foi=true;}catch(e){falha();}};
 x.onerror=x.ontimeout=falha;x.send();}catch(e){falha();}}
+// Descanso de tela: aparece após 2 minutos sem toque.
+var PAUSA=120000,parado=(new Date()).getTime(),mesV=0,mexeu=0;
+function ativo(){return $('desc').style.display==='block';}
+function mexe(){parado=(new Date()).getTime();}
+function temAgenda(d){var i,e,di=iso(d);for(i=0;i<db.age.length;i++){e=db.age[i];if(e.dt===di||(e.sem&&di>e.dt&&dt(e.dt).getDay()===d.getDay()))return true;}return false;}
+function mesHtml(){var h=new Date(),m=new Date(h.getFullYear(),h.getMonth()+mesV,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),v=m.getDay(),x,i,d,L='DSTQQSS';
+x='<div class="dN"><button data-m="-1">‹</button>'+MS[m.getMonth()]+' '+m.getFullYear()+'<button data-m="1">›</button></div><table><tr>';for(i=0;i<7;i++)x+='<th>'+L.charAt(i)+'</th>';x+='</tr><tr>';
+for(i=0;i<v;i++)x+='<td></td>';for(i=1;i<=n;i++){d=new Date(m.getFullYear(),m.getMonth(),i);if(i>1&&d.getDay()===0)x+='</tr><tr>';x+='<td'+(iso(d)===iso(h)?' class="hj"':'')+'><b>'+i+(temAgenda(d)?'<i></i>':'')+'</b></td>';}
+return x+'</tr></table>';}
+function avisosHtml(){var ag=new Date(),l=vagas(iso(mais(ag,-1))).concat(vagas(iso(ag))),x='',i,o,m,p,a,n=0,at=0,d,k,e,di,mel=null;
+for(i=0;i<l.length;i++){o=l[i];a=ag-dt(o.dia,o.h);if(regDe(o.k)||a<=1800000||(o.dia!==iso(ag)&&a>=14400000))continue;at++;if(n>=2)continue;m=por(db.med,o.t.m);p=por(db.pes,o.t.p);if(!m||!p)continue;n++;x+='<div class="at">💊 Atrasado: '+esc(p.n)+', '+esc(m.n)+', '+o.h+'</div>';}
+if(at>n)x+='<div class="at">Mais '+(at-n)+(at-n>1?' doses atrasadas':' dose atrasada')+'</div>';
+for(k=0;k<30&&!mel;k++){d=mais(ag,k);di=iso(d);for(i=0;i<db.age.length;i++){e=db.age[i];if(!(e.dt===di||(e.sem&&di>e.dt&&dt(e.dt).getDay()===d.getDay()))||(k===0&&e.h&&e.h<hm(ag)))continue;if(!mel||(e.h||'')<(mel.h||''))mel=e;}
+if(mel)x+='<div>📅 '+(k===0?'Hoje':k===1?'Amanhã':DS[d.getDay()].substr(0,3)+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))+(mel.h?', '+mel.h:'')+': '+esc(mel.t)+'</div>';}
+return x;}
+var antes={};
+function poe(i,h){if(antes[i]!==h){antes[i]=h;$(i).innerHTML=h;}}
+function descanso(){var t=(new Date()).getTime();if(!ativo()){if(t-parado<PAUSA)return;mesV=0;$('barra').style.display='none';if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();$('desc').style.display='block';}
+if(mesV&&t-mexeu>60000)mesV=0;
+poe('dH',$('hora').innerHTML);poe('dD',$('data').innerHTML);poe('dT',$('temp').innerHTML);poe('dC',$('ceu').innerHTML);poe('dA',avisosHtml());poe('dM',mesHtml());}
+$('desc').onclick=function(e){var b=e.target,m=b.getAttribute&&b.getAttribute('data-m');mexe();if(m){mesV+=+m;mexeu=parado;descanso();return;}this.style.display='none';if($('modal').style.display!=='block')pintar();};
+document.addEventListener('touchstart',mexe,false);document.addEventListener('mousedown',mexe,false);document.addEventListener('keydown',mexe,false);
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;})();
 relogio();pintar();clima();
-setInterval(relogio,1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,1800000);setInterval(enviar,300000);setTimeout(enviar,3000);
+setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,1800000);setInterval(enviar,300000);setTimeout(enviar,3000);
 })();
 </script>
 </body>
