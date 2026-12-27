@@ -79,7 +79,7 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 .cx.pouco span{color:#ffb199;font-weight:bold}
 .aviso{font-weight:bold;background:#6b4a14;color:#ffffff;border-radius:8px;padding:8px 12px;font-size:16px;line-height:21px;margin-bottom:6px}
 .vazio{color:#e6efe6;font-size:19px;line-height:24px}
-#modal{display:none;position:fixed;top:0;left:112px;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:5}
+#modal{display:none;position:fixed;top:104px;border-top:1px solid #26352f;left:112px;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:5}
 #cx{max-width:700px;margin:0 auto;padding:24px}
 #cx h2{font-size:28px;font-weight:500;margin:0 0 14px}
 #cx h3{font-size:19px;font-weight:500;margin:22px 0 4px}
@@ -139,6 +139,9 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 .ap .ct{clear:both;padding-top:10px}
 .ap .ct button{margin:0 8px 8px 0;height:50px;min-width:64px}
 .ap .ct i{font-style:normal;font-weight:bold;font-size:26px;line-height:50px;display:inline-block;min-width:74px;text-align:center;margin:0 8px 8px 0;vertical-align:top}
+.capa{float:left;width:104px;height:104px;border-radius:8px;margin:0 16px 8px 0}
+.ap .pg{clear:both;height:8px;border-radius:4px;background:#2a3b34;overflow:hidden;margin:6px 0}
+.ap .pg i{display:block;height:8px;background:#d9a441}
 .ap .on{background:#d9a441;color:#14110a;font-weight:bold}
 .dN button.fim{display:none}
 .rs{padding:9px 0;border-bottom:1px solid #2a3b34;font-size:19px;line-height:26px}
@@ -346,7 +349,7 @@ for(j=0;j<w.length;j++)x+=ln(w[j].lig?'lig':'','aba','casa',esc(maiu(w[j].n)),'q
 if(!w.length)x+=ln('','aba','casa','Quartos',db.cod?'temperatura indisponível':'toque para conectar','--°');
 if(casaL)for(j=0;j<casaL.length;j++){a=casaL[j];if(a.ir&&!(a.teclas&&a.teclas.length))x+=ln(a.ligado?'lig':'','aba','casa',esc(a.nome),a.falha?'sem resposta agora':a.ligado?'ligado'+(a.alvo!==null?' em '+gr(a.alvo):''):'desligado');}
 l=dosesDe(function(p){return !ps[p];},ag);for(j=0;j<l.length&&j<2;j++)x+=lnDose(l[j],ag,true);
-x+=ln('','aba','musica','🎵 Música','tocar, pausar e playlists');
+x+=musD&&musD.musica&&musD.tocando?ln('lig','aba','musica','🎵 '+esc(musD.musica.nome),esc(musD.musica.artista)+' · '+musTp()):ln('','aba','musica','🎵 Música','tocar, pausar e playlists');
 z=proxEv(ag);x+=ln('','aba','agenda',z?esc(z.e.t):'Agenda',z?(z.k===0?'hoje':z.k===1?'amanhã':DS[z.d.getDay()].substr(0,3)+' '+p2(z.d.getDate())+'/'+p2(z.d.getMonth()+1))+(z.e.h?' às '+z.e.h:''):'nada nos próximos dias');
 n=0;for(j=0;j<db.med.length;j++)if(pouco(db.med[j]))n++;if(n)x+=ln('','aba','remedios',n>1?n+' remédios acabando':'1 remédio acabando','ver a caixa');
 x+=ln('','nota','','📝 Anotar','um recado do dia')+'</div>';
@@ -461,19 +464,28 @@ function casa(){if(!db.cod){abrir('<h2>🏠 Casa</h2><p>Para controlar os aparel
 casaE='';abrir('<h2>🏠 Casa</h2><div id="casa">'+casaHtml()+'</div><div id="erro"></div><div class="bs">'+bt('fechar','','','Voltar ao painel','main')+bt('casar','','','Atualizar')+bt('casap','','','Procurar aparelhos')+'</div>');casaLe();}
 function casaManda(i,ac,v){var a=casaL&&casaL[i];if(!a||a.ocupado)return;a.ocupado=true;casaE='';casaPinta();casaPede({acao:ac,id:a.id,valor:v},function(r,e){var k;a.ocupado=false;if(r&&r.aparelho){for(k in r.aparelho)a[k]=r.aparelho[k];casaE='';}else casaE=esc(a.nome)+': '+(e||'não consegui enviar o comando.');casaPinta();clearTimeout(casaT);casaT=setTimeout(function(){if(casaAberta()&&!casaE)casaLe();},6000);});}
 // Música: comanda o Spotify na caixa de som
-var musD=null,musL=null,musE='',musO=false,musN=0,MUS='https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/musica';
+var musQ=0,musD=null,musL=null,musE='',musO=false,musN=0,MUS='https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/musica';
 function musAberta(){return $('modal').style.display==='block'&&!!$('mus');}
-function musHtml(){var x='',i,d=musD;if(!d)return '<p>'+(musE?'':'Procurando a caixa de som…')+'</p>';
-x='<div class="ap'+(d.tocando?' lig':'')+'"><b>'+(d.musica?esc(d.musica.nome):'Nada tocando')+'</b><span>'+(d.musica?esc(d.musica.artista):'Escolha uma playlist')+(d.tocando&&d.onde?' · em '+esc(d.onde):'')+(musO?' · enviando…':'')+'</span><div class="ct">'+bt('musc','anterior','','⏮ Anterior')+(d.tocando?bt('musc','pausar','','Pausar','warn'):bt('musc','tocar','','Tocar','main'))+bt('musc','proxima','','Próxima ⏭')+(d.volume!==null?'<br>'+bt('musv','-10','','Volume −')+'<i>'+d.volume+'%</i>'+bt('musv','10','','Volume +'):'')+'</div></div>';
+function mmss(n){n=Math.max(0,Math.floor(n/1000));return Math.floor(n/60)+':'+p2(n%60);}
+function musFoi(){var m=musD.musica;return Math.min(m.dura,m.foi+(musD.tocando?(new Date()).getTime()-musQ:0));}
+function musPc(){return Math.round(musFoi()/musD.musica.dura*1000)/10;}
+function musTp(){return mmss(musFoi())+' de '+mmss(musD.musica.dura);}
+function musAnda(){if(!musD||!musD.musica||!musD.musica.dura||!$('mT'))return;$('mT').innerHTML=musTp();$('mB').style.width=musPc()+'%';}
+function musAgora(){if(!db.cod||musO||musAberta()||$('modal').style.display==='block')return;casaPede({acao:'agora'},function(r){if(!r||r.tocando===undefined)return;if(!musD)musD={caixas:[],volume:null};musD.tocando=r.tocando;musD.onde=r.onde;musD.musica=r.musica;musQ=(new Date()).getTime();if($('modal').style.display!=='block'&&!conf)pintar();},MUS);}
+function musHtml(){var x='',i,ok=false,d=musD;if(!d)return '<p>'+(musE?'':'Procurando a caixa de som…')+'</p>';
+x='<div class="ap'+(d.tocando?' lig':'')+'">'+(d.musica&&/^https:\/\/i\.scdn\.co\//.test(d.musica.capa||'')?'<img class="capa" src="'+esc(d.musica.capa)+'" alt="">':'')+'<b>'+(d.musica?esc(d.musica.nome):'Nada tocando')+'</b><span>'+(d.musica?esc(d.musica.artista):'Escolha onde tocar e uma playlist')+'</span><span>'+(d.onde?(d.tocando?'tocando em ':'parado em ')+esc(d.onde):'')+(musO?' · enviando…':'')+'</span>'+(d.musica&&d.musica.dura?'<div class="pg"><i id="mB" style="width:'+musPc()+'%"></i></div><span id="mT">'+musTp()+'</span>':'');
+for(i=0;i<d.caixas.length;i++)if(d.caixas[i].escolhida)ok=true;if(ok)x+='<div class="ct">'+bt('musc','anterior','','⏮ Anterior')+(d.tocando?bt('musc','pausar','','Pausar','warn'):bt('musc','tocar','','Tocar','main'))+bt('musc','proxima','','Próxima ⏭')+(d.volume!==null?'<br>'+bt('musv','-10','','Volume −')+'<i>'+d.volume+'%</i>'+bt('musv','10','','Volume +'):'')+'</div>';x+='</div>';
+if(!ok)x+='<p class="aviso">Abra o Spotify na TV da sala ou no celular e toque em Atualizar. A Echo aparece na lista, mas o Spotify não deixa o painel comandar ela.</p>';
 if(musL&&musL.length){x+='<h3>Suas playlists no Spotify</h3><div class="ap"><div class="ct">';for(i=0;i<musL.length;i++)x+=bt('musp',String(i),'',esc(musL[i].nome));x+='</div></div>';}
-if(d.caixas.length){x+='<h3>Onde tocar</h3><div class="ap"><div class="ct">';for(i=0;i<d.caixas.length;i++)x+=bt('musx',String(i),'',esc(d.caixas[i].nome),d.caixas[i].escolhida?'on':'');x+='</div></div>';}else x+='<p>Nenhuma caixa de som aparece no Spotify agora. Diga “Alexa, tocar Spotify” e toque em Atualizar.</p>';return x;}
+if(d.caixas.length){x+='<h3>Onde tocar</h3><div class="ap"><div class="ct">';for(i=0;i<d.caixas.length;i++)x+=bt('musx',String(i),'',esc(d.caixas[i].nome)+(d.caixas[i].presa?' (só pela Alexa)':''),d.caixas[i].escolhida?'on':'');x+='</div></div>';}return x;}
 function musPinta(){if(!musAberta())return;$('mus').innerHTML=musHtml();$('erro').innerHTML=musE;}
-function musLe(){if(!db.cod||musO)return;var n=++musN;casaPede({acao:'estado'},function(r,e){if(n!==musN||musO)return;if(r&&r.caixas){musD=r;musE='';}else musE=esc(e||'Não consegui falar com o Spotify.');musPinta();},MUS);
+function musLe(){if(!db.cod||musO)return;var n=++musN;casaPede({acao:'estado'},function(r,e){if(n!==musN||musO)return;if(r&&r.caixas){musD=r;musQ=(new Date()).getTime();musE='';}else musE=esc(e||'Não consegui falar com o Spotify.');musPinta();},MUS);
 if(!musL)casaPede({acao:'listas'},function(r){if(r&&r.listas){musL=r.listas;musPinta();}},MUS);}
-function musManda(ac,v){if(musO||!musD)return;musO=true;musN++;musE='';musPinta();var o={acao:ac};if(v!==undefined)o.valor=v;casaPede(o,function(r,e){musO=false;if(r){if(ac==='volume')musD.volume=v;if(ac==='pausar')musD.tocando=false;if(ac==='tocar')musD.tocando=true;if(r.caixas)musD=r;}else musE=esc(e||'Não consegui enviar o comando.');musPinta();if(r)setTimeout(function(){if(musAberta())musLe();},2500);},MUS);}
+function musManda(ac,v){if(musO||!musD)return;musO=true;musN++;musE='';musPinta();var o={acao:ac};if(v!==undefined)o.valor=v;casaPede(o,function(r,e){musO=false;if(r){if(ac==='volume')musD.volume=v;if(ac==='pausar')musD.tocando=false;if(ac==='tocar')musD.tocando=true;if(r.caixas){musD=r;musQ=(new Date()).getTime();}}else musE=esc(e||'Não consegui enviar o comando.');musPinta();if(r)setTimeout(function(){if(musAberta())musLe();},2500);},MUS);}
 function musica(){if(!db.cod){abrir('<h2>🎵 Música</h2><p>Para tocar música, este painel precisa do código. Toque em Conectar e digite.</p><div class="bs">'+bt('brief','','','Conectar','main')+bt('fechar','','','Voltar ao painel')+'</div>');return;}
 musE='';abrir('<h2>🎵 Música</h2><div id="mus">'+musHtml()+'</div><div id="erro"></div><div class="bs">'+bt('fechar','','','Voltar ao painel','main')+bt('musr','','','Atualizar')+'</div>');musLe();}
 setInterval(function(){if(musAberta()&&!musE)musLe();},20000);
+setInterval(musAnda,1000);setTimeout(musAgora,6000);setInterval(function(){if(!ativo())musAgora();},30000);setInterval(function(){if(ativo())musAgora();},300000);
 setInterval(function(){if(casaAberta()&&!casaE)casaLe();},45000);
 setTimeout(casaLe,4000);setInterval(function(){if(!casaAberta())casaLe();},600000);
 // Previsão completa
@@ -544,7 +556,7 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612271530';
+var VER='202612271600';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
