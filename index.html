@@ -299,10 +299,15 @@ else if(a==='rest'){o=null;try{o=JSON.parse($('fc').value);}catch(x){}if(!valido
 $('pK').onclick=$('pF').onclick=$('lT').onclick=$('lC').onclick=$('lR').onclick=$('cx').onclick=$('barra').onclick=acao;
 $('bT').onclick=function(){lista('tra');};$('bC').onclick=function(){lista('med');};$('bA').onclick=function(){lista('age');};$('bR').onclick=historico;
 function ceu(c){return c===0?'céu limpo':c<3?'poucas nuvens':c===3?'nublado':c<50?'neblina':c<60?'garoa':c<70?'chuva':c<80?'frio intenso':c<83?'pancadas de chuva':'temporal';}
-function clima(){var x=new XMLHttpRequest();function falha(){$('ceu').innerHTML=$('temp').innerHTML?'clima desatualizado':'clima indisponível';}
-try{x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=America%2FCampo_Grande',true);
-x.onload=function(){try{var o=JSON.parse(x.responseText),t=Math.round(o.current.temperature_2m);if(isNaN(t))throw 0;$('temp').innerHTML=t+'°';$('ceu').innerHTML=ceu(o.current.weather_code)+'<br>mín. '+Math.round(o.daily.temperature_2m_min[0])+'° · máx. '+Math.round(o.daily.temperature_2m_max[0])+'°<br>chuva '+Math.round(o.daily.precipitation_probability_max[0])+'%';}catch(e){falha();}};
-x.onerror=falha;x.send();}catch(e){falha();}}
+// O iPad antigo recusa o certificado do serviço de clima; por isso tenta antes pelo banco da casa.
+var CA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkdnJnanFodWZpanB3Zmp2ZmViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzk3NjUsImV4cCI6MjExMzkxNTc2NX0.w9058T4doDODhB8ilos_IZF3MugDG8uvfJBJib7o-IU';
+var tClima=null;
+function clima(direto){direto=direto===true;var x=new XMLHttpRequest(),foi=false;
+function falha(){if(foi)return;foi=true;if(!direto)return clima(true);$('ceu').innerHTML=$('temp').innerHTML?'clima desatualizado':'clima indisponível';clearTimeout(tClima);tClima=setTimeout(clima,120000);}
+try{x.open('GET',direto?'https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=America%2FCampo_Grande':'https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/clima',true);
+x.timeout=20000;if(!direto){x.setRequestHeader('apikey',CA);x.setRequestHeader('Authorization','Bearer '+CA);}
+x.onload=function(){try{var o=JSON.parse(x.responseText),t=Math.round(o.current.temperature_2m);if(isNaN(t))throw 0;$('temp').innerHTML=t+'°';$('ceu').innerHTML=ceu(o.current.weather_code)+'<br>mín. '+Math.round(o.daily.temperature_2m_min[0])+'° · máx. '+Math.round(o.daily.temperature_2m_max[0])+'°<br>chuva '+Math.round(o.daily.precipitation_probability_max[0])+'%';foi=true;}catch(e){falha();}};
+x.onerror=x.ontimeout=falha;x.send();}catch(e){falha();}}
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;})();
 relogio();pintar();clima();
 setInterval(relogio,1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,1800000);setInterval(enviar,300000);setTimeout(enviar,3000);
