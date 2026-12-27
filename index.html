@@ -17,9 +17,10 @@ button.warn{background:#7d3328}
 #topo{position:absolute;top:0;left:0;right:0;height:166px;padding:14px 28px}
 #hora{font-size:112px;line-height:106px;font-weight:400;letter-spacing:-3px}
 #data{font-size:24px;color:#e6efe6;margin-top:2px}
-#clima{position:absolute;right:28px;top:16px;text-align:right}
+#ceu small,#dC small{font-size:75%;color:#c9d6d6}
+#clima{position:absolute;right:28px;top:6px;text-align:right}
 #temp{font-size:58px;line-height:60px;font-weight:400}
-#ceu{font-size:19px;color:#e6efe6;line-height:25px}
+#ceu{font-size:19px;color:#e6efe6;line-height:22px}
 .pn{position:absolute;overflow:hidden;border-top:1px solid #4d6b60}
 #pK{left:0;right:0;top:166px;height:80px;padding:9px 28px;white-space:nowrap}
 #pK button{position:relative;right:auto;top:auto;height:62px;margin-right:12px;vertical-align:top}
@@ -348,11 +349,12 @@ function ceu(c){return c===0?'céu limpo':c<3?'poucas nuvens':c===3?'nublado':c<
 // O iPad antigo recusa o certificado do serviço de clima; por isso tenta antes pelo banco da casa.
 var CA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkdnJnanFodWZpanB3Zmp2ZmViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzk3NjUsImV4cCI6MjExMzkxNTc2NX0.w9058T4doDODhB8ilos_IZF3MugDG8uvfJBJib7o-IU';
 var tClima=null;
+function chuva(o){var c=o.chuva;if(!c)return 'chuva '+Math.round(o.daily.precipitation_probability_max[0])+'%';return c.hora===(new Date()).getHours()||c.max<=c.agora?'chuva '+c.max+'%':'chuva até '+c.max+'% às '+c.hora+'h';}
 function clima(direto){direto=direto===true;var x=new XMLHttpRequest(),foi=false;
 function falha(){if(foi)return;foi=true;if(!direto)return clima(true);$('ceu').innerHTML=$('temp').innerHTML?'clima desatualizado':'clima indisponível';clearTimeout(tClima);tClima=setTimeout(clima,120000);}
 try{x.open('GET',direto?'https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=America%2FCampo_Grande':'https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/clima',true);
 x.timeout=20000;if(!direto){x.setRequestHeader('apikey',CA);x.setRequestHeader('Authorization','Bearer '+CA);}
-x.onload=function(){try{var o=JSON.parse(x.responseText),t=Math.round(o.current.temperature_2m);if(isNaN(t))throw 0;$('temp').innerHTML=t+'°';$('ceu').innerHTML=ceu(o.current.weather_code)+'<br>mín. '+Math.round(o.daily.temperature_2m_min[0])+'° · máx. '+Math.round(o.daily.temperature_2m_max[0])+'°<br>chuva '+Math.round(o.daily.precipitation_probability_max[0])+'%';foi=true;}catch(e){falha();}};
+x.onload=function(){try{var o=JSON.parse(x.responseText),t=Math.round(o.current.temperature_2m);if(isNaN(t))throw 0;$('temp').innerHTML=t+'°';$('ceu').innerHTML=ceu(o.current.weather_code)+'<br>mín. '+Math.round(o.daily.temperature_2m_min[0])+'° · máx. '+Math.round(o.daily.temperature_2m_max[0])+'°<br>'+chuva(o)+'<br><small>atualizado às '+hm(new Date())+'</small>';foi=true;}catch(e){falha();}};
 x.onerror=x.ontimeout=falha;x.send();}catch(e){falha();}}
 // Descanso de tela: aparece após 2 minutos sem toque.
 var PAUSA=120000,parado=(new Date()).getTime(),mesV=0,mexeu=0;
@@ -379,13 +381,13 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612270125';
+var VER='202612270918';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
 x.send();}catch(e){}}
 setTimeout(versao,25000);setInterval(versao,900000);
-setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,1800000);setInterval(enviar,300000);setTimeout(enviar,3000);
+setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,900000);setInterval(enviar,300000);setTimeout(enviar,3000);
 })();
 </script>
 </body>
