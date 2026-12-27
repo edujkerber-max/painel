@@ -120,7 +120,17 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 #dM td.hj i{background:#1c1a12}
 #pR #bN{right:140px;background:#d9a441;color:#14110a;font-weight:bold}
 #clima{cursor:pointer}
-#bS{position:absolute;left:356px;top:30px;height:66px;width:138px;padding:0;font-size:18px;line-height:24px}
+#bS,#bH{position:absolute;left:356px;top:18px;height:58px;width:138px;padding:0;font-size:18px}
+#bH{top:88px;background:#d9a441;color:#14110a;font-weight:bold}
+.ap{border:1px solid #2a3b34;border-radius:12px;padding:14px 16px 6px;margin:0 0 14px;overflow:hidden}
+.ap.lig{border-color:#d9a441}
+.ap b{font-size:24px;line-height:30px;display:block}
+.ap span{font-size:19px;line-height:28px;display:block;color:#d5e0d9}
+.ap .lg{float:right;height:64px;width:150px;font-size:20px;font-weight:bold;margin:0 0 0 12px}
+.ap .ct{clear:both;padding-top:10px}
+.ap .ct button{margin:0 8px 8px 0;height:50px;min-width:64px}
+.ap .ct i{font-style:normal;font-weight:bold;font-size:26px;line-height:50px;display:inline-block;min-width:74px;text-align:center;margin:0 8px 8px 0;vertical-align:top}
+.ap .on{background:#d9a441;color:#14110a;font-weight:bold}
 .dN button.fim{display:none}
 .rs{padding:9px 0;border-bottom:1px solid #2a3b34;font-size:19px;line-height:26px}
 .rs button{height:42px;padding:0 12px;margin:4px 8px 4px 0;font-size:18px}
@@ -150,7 +160,7 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 </style>
 </head>
 <body>
-<div id="topo"><div id="hora">--:--</div><div id="data"></div><button id="bS">📋 Resumo<br>do dia</button><div id="clima"><div id="temp"></div><div id="ceu"></div></div></div>
+<div id="topo"><div id="hora">--:--</div><div id="data"></div><button id="bS">📋 Resumo</button><button id="bH">🏠 Casa</button><div id="clima"><div id="temp"></div><div id="ceu"></div></div></div>
 <div class="pn" id="pK"></div>
 <div class="pn" id="pF"></div>
 <div class="pn" id="pT"><h2>Tratamentos</h2><button id="bT">Editar</button><div class="rol" id="lT"></div></div>
@@ -363,6 +373,24 @@ x+=at;if(!l.length&&!at)x+='<p>Nenhum anotado.</p>';
 l=doDiaL(db.nts,di);n+=l.length;x+='<h3>📝 Anotações</h3>';for(i=0;i<l.length;i++)x+='<div class="rs nt"><b>'+l[i].t+'</b> '+esc(l[i].pn)+': '+esc(l[i].tx).replace(/\n/g,'<br>')+'<button data-a="nota" data-i="'+l[i].id+'">Abrir</button></div>';if(!l.length)x+='<p>Nenhuma.</p>';
 l=doDia(d);if(l.length){x+='<h3>📅 Agenda</h3>';for(i=0;i<l.length;i++)x+='<div class="rs">'+(l[i].h?'<b>'+l[i].h+'</b> ':'')+esc(l[i].t)+'</div>';}
 abrir(x+'<div class="bs">'+bt('fechar','','','Voltar ao painel','main')+(resV?bt('rd','','0','Ir para hoje'):'')+'</div>');}
+// Aparelhos da casa
+var casaL=null,casaE='',casaO=false,casaT=null,CASA='https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/casa';
+var MOD={COOL:'❄️ Frio',AUTO:'Automático',FAN:'Só ventilar',AIR_DRY:'Tirar umidade',HEAT:'🔥 Quente'};
+function casaAberta(){return $('modal').style.display==='block'&&!!$('casa');}
+function casaPede(o,cb){var x=new XMLHttpRequest();function fim(r,e){if(r&&r.erro){e=r.erro;r=null;}cb(r,e);}
+o.codigo=db.cod;try{x.open('POST',CASA,true);x.timeout=30000;x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('apikey',CA);x.setRequestHeader('Authorization','Bearer '+CA);
+x.onload=function(){var r=null;try{r=JSON.parse(x.responseText);}catch(e){}if(!r||typeof r!=='object')r={erro:'O servidor não respondeu direito.'};if(x.status!==200&&!r.erro)r={erro:'O servidor recusou o pedido ('+x.status+').'};fim(r);};x.onerror=function(){fim(null,'Sem conexão com a internet.');};x.ontimeout=function(){fim(null,'Demorou demais. Confira o aparelho antes de tentar de novo.');};x.send(JSON.stringify(o));}catch(e){fim(null,'Este aparelho não conseguiu enviar o pedido.');}}
+function gr(n){return String(n).replace('.',',')+'°';}
+function casaHtml(){var x='',i,j,a,al;if(!casaL)return '<p>'+(casaE||'Procurando os aparelhos…')+'</p>';if(!casaL.length)return '<p>Nenhum aparelho encontrado.</p>';
+for(i=0;i<casaL.length;i++){a=casaL[i];al=a.alvo;x+='<div class="ap'+(a.ligado&&!a.falha?' lig':'')+'"><button class="lg'+(a.ligado?' warn':' main')+'" data-a="casal" data-q="'+(a.ligado?'0':'1')+'" data-i="'+i+'">'+(a.ocupado?'Aguarde…':a.ligado?'Desligar':'Ligar')+'</button><b>'+esc(a.nome)+'</b><span>'+(a.falha?'Sem resposta agora':a.ligado===null?'Estado desconhecido':a.ligado?'Ligado':'Desligado')+(a.ambiente!==null?' · ambiente '+gr(a.ambiente):'')+(!a.ligado&&al!==null?' · ajustado em '+gr(al):'')+'</span>';
+if(a.ligado&&!a.falha){x+='<div class="ct">';if(al!==null)x+='<button data-a="casat" data-q="-1" data-i="'+i+'">−</button><i>'+gr(al)+'</i><button data-a="casat" data-q="1" data-i="'+i+'">+</button><br>';for(j=0;j<a.modos.length;j++)x+='<button'+(a.modos[j]===a.modo?' class="on"':'')+' data-a="casam" data-q="'+a.modos[j]+'" data-i="'+i+'">'+(MOD[a.modos[j]]||a.modos[j])+'</button>';x+='</div>';}
+x+='</div>';}return x;}
+function casaPinta(){if(!casaAberta())return;$('casa').innerHTML=casaHtml();$('erro').innerHTML=casaL?casaE:'';}
+function casaLe(ac){if(!db.cod||casaO)return;casaO=true;casaPede({acao:ac||'lista'},function(r,e){casaO=false;var i,oc=false;if(casaL)for(i=0;i<casaL.length;i++)oc=oc||casaL[i].ocupado;if(oc)return;if(r&&r.aparelhos){casaL=r.aparelhos;casaE='';}else casaE=e||'Não consegui ler os aparelhos.';casaPinta();});}
+function casa(){if(!db.cod){abrir('<h2>🏠 Casa</h2><p>Para controlar os aparelhos, este painel precisa do código. Toque em Conectar e digite.</p><div class="bs">'+bt('brief','','','Conectar','main')+bt('fechar','','','Voltar ao painel')+'</div>');return;}
+casaE='';abrir('<h2>🏠 Casa</h2><div id="casa">'+casaHtml()+'</div><div id="erro"></div><div class="bs">'+bt('fechar','','','Voltar ao painel','main')+bt('casar','','','Atualizar')+bt('casap','','','Procurar aparelhos')+'</div>');casaLe();}
+function casaManda(i,ac,v){var a=casaL&&casaL[i];if(!a||a.ocupado)return;a.ocupado=true;casaE='';casaPinta();casaPede({acao:ac,id:a.id,valor:v},function(r,e){var k;a.ocupado=false;if(r&&r.aparelho){for(k in r.aparelho)a[k]=r.aparelho[k];casaE='';}else casaE=esc(a.nome)+': '+(e||'não consegui enviar o comando.');casaPinta();clearTimeout(casaT);casaT=setTimeout(function(){if(casaAberta()&&!casaE)casaLe();},6000);});}
+setInterval(function(){if(casaAberta()&&!casaE)casaLe();},45000);
 // Previsão completa
 var prev=null;
 function ico(c,h){var n=h!==undefined&&(h<6||h>=18);return c<3?(c<2?(n?'🌙':'☀️'):(n?'☁️':'⛅')):c<50?'☁️':c<95?'☔':'⚡';}
@@ -383,7 +411,7 @@ function acao(e){var b=e.target;while(b&&b!==this&&!(b.getAttribute&&b.getAttrib
 var a=b.getAttribute('data-a'),q=b.getAttribute('data-q'),i=b.getAttribute('data-i'),m,p,t,k,o,z,d;
 if(a==='fechar')fechar();else if(a==='lista')lista(q);else if(a==='novo')form(q);else if(a==='ed')form(q,i);else if(a==='salvar')salvar(q,i);else if(a==='copia')copia();else if(a==='pes')pessoas();else if(a==='salvpes')salvPes();
 else if(a==='cm'){calM+=+i;calendario();}else if(a==='cd'){var sy=$('modal').scrollTop;calD=i;calendario();$('modal').scrollTop=sy;}else if(a==='pega')pegar(i);else if(a==='refe'){lan=[];refeicao(i);}else if(a==='opl'){z=lan.indexOf(i);if(z>=0)lan.splice(z,1);else lan.push(i);b.className='op'+(z>=0?'':' on');}else if(a==='comeu')comeu(b,q,i);else if(a==='histref')histRef();else if(a==='coco')coco(i);else if(a==='cocosim')coco(i,true);else if(a==='histcoco')histCoco();else if(a==='brief')briefing();else if(a==='liga')ligar();else if(a==='desliga'){db.cod='';envErr='';gravar();briefing('Desconectado. O que já foi enviado continua no banco.');}else if(a==='testar'){enviar(function(ok,e){briefing(ok?'Enviado.':e);});}
-else if(a==='nota')nota(i);else if(a==='rd'){resV=+i?Math.max(-119,Math.min(0,resV+(+i))):0;resumo();}else if(a==='salvnota')salvNota(i);else if(a==='cada')cada(+i);else if(a==='aj')ajustar(i);else if(a==='salvaj')salvAj(i);else if(a==='apagar')apagar(q,i,b);
+else if(a==='nota')nota(i);else if(a==='casal')casaManda(+i,'ligar',q==='1');else if(a==='casat'){var ca=casaL&&casaL[+i],cv=ca?Math.max(ca.min,Math.min(ca.max,ca.alvo+(+q))):0;if(ca&&cv!==ca.alvo)casaManda(+i,'temp',cv);}else if(a==='casam')casaManda(+i,'modo',q);else if(a==='casar'){casaE='';casaLe();}else if(a==='casap'){casaE='';casaLe('procurar');}else if(a==='rd'){resV=+i?Math.max(-119,Math.min(0,resV+(+i))):0;resumo();}else if(a==='salvnota')salvNota(i);else if(a==='cada')cada(+i);else if(a==='aj')ajustar(i);else if(a==='salvaj')salvAj(i);else if(a==='apagar')apagar(q,i,b);
 else if(a==='tomou'){m=por(db.med,i);p=por(db.pes,b.getAttribute('data-p'));if(confirma(b,i+p.id,cedo(m,p.id))){z=dose(m,p.id);anotar(m,p,z,qtd(z,m.u));}}
 else if(a==='vaga'){k=b.getAttribute('data-k');t=por(db.tra,k.split('|')[1]);m=por(db.med,t.m);p=por(db.pes,t.p);if(regDe(k))return;o=cedo(m,p.id);
 if(o){abrir('<h2>'+esc(p.n)+' · '+esc(m.n)+'</h2><p>'+esc(o)+'.</p><div class="bs">'+'<button class="warn" data-a="vagasim" data-k="'+k+'">Anotar mesmo assim</button>'+bt('fechar','','','Cancelar','main')+'</div>');}else anotar(m,p,t.q,t.d||qtd(t.q,m.u),k);}
@@ -393,7 +421,7 @@ else if(a==='tirar'){if(conf!==i){conf=i;b.innerHTML='Toque de novo para apagar'
 else if(a==='min'){o=horas(val('ah').substr(0,5));if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(val('ad')))return;d=dt(val('ad'),o[0]);d=new Date(d.getTime()+(+i)*60000);$('ah').value=hm(d);$('ad').value=iso(d);}
 else if(a==='rest'){o=null;try{o=JSON.parse($('fc').value);}catch(x){}if(!valido(o))return erro('Este texto não é uma cópia válida.');if(conf!=='rest'){conf='rest';b.innerHTML='Toque de novo para substituir tudo';return;}o=migrar(o);o.cod=db.cod;db=o;gravar();fechar();}}
 $('pK').onclick=$('pF').onclick=$('lT').onclick=$('lC').onclick=$('lR').onclick=$('cx').onclick=$('barra').onclick=acao;
-$('bT').onclick=function(){lista('tra');};$('bC').onclick=function(){lista('med');};$('bA').onclick=function(){deCal=false;lista('age');};$('bK').onclick=function(){calM=0;calD='';calendario();};$('bR').onclick=historico;$('bN').onclick=function(){nota('');};$('clima').onclick=previsao;$('bS').onclick=function(){resV=0;resumo();};
+$('bT').onclick=function(){lista('tra');};$('bC').onclick=function(){lista('med');};$('bA').onclick=function(){deCal=false;lista('age');};$('bK').onclick=function(){calM=0;calD='';calendario();};$('bR').onclick=historico;$('bN').onclick=function(){nota('');};$('clima').onclick=previsao;$('bS').onclick=function(){resV=0;resumo();};$('bH').onclick=casa;
 function ceu(c){return c===0?'céu limpo':c<3?'poucas nuvens':c===3?'nublado':c<50?'neblina':c<60?'garoa':c<70?'chuva':c<80?'frio intenso':c<83?'pancadas de chuva':'temporal';}
 // O iPad antigo recusa o certificado do serviço de clima; por isso tenta antes pelo banco da casa.
 var CA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkdnJnanFodWZpanB3Zmp2ZmViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzk3NjUsImV4cCI6MjExMzkxNTc2NX0.w9058T4doDODhB8ilos_IZF3MugDG8uvfJBJib7o-IU';
@@ -430,7 +458,7 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612270955';
+var VER='202612271250';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
