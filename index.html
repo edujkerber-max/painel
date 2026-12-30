@@ -353,6 +353,9 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 <div id="desc"><div id="dK"></div><div id="dE"><div id="dH"></div><div id="dD"></div><div id="dT"></div><div id="dC"></div><div id="dA"></div></div><div id="dM"></div><div id="dS"></div></div>
 <div id="modal"><div id="cx"></div></div>
 <script>
+(function(){function v(){if(window.painelOk)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:99;background:#000;color:#fff;font:26px/36px Helvetica,Arial,sans-serif;padding:120px 60px;text-align:center';d.innerHTML='O painel não abriu.<br>Seus registros estão guardados. Vou tentar de novo em 1 minuto.';document.body.appendChild(d);setTimeout(function(){location.replace(location.pathname+'?r='+(new Date()).getTime());},60000);}setTimeout(v,12000);})();
+</script>
+<script>
 (function(){
 'use strict';
 var LAT=-20.4697,LON=-54.6201; // Campo Grande/MS
@@ -986,10 +989,11 @@ function musAgora(){if(!db.cod||musO||dsO||musAberta()||$('modal').style.display
 // Música na proteção de tela: o que está tocando, voltar, pausar, próxima e volume, sempre no aparelho que está tocando.
 var dsO=false,dsN=0,dsU=0,dsV=0,dsE='',dsET=0,dsX=false;
 function dsTem(){return !!(musD&&musD.musica&&(musD.tocando||(new Date()).getTime()-dsV<600000));}
-function dsPinta(){var x='',m,v,ok=dsTem();if(ok){m=musD.musica;v=musD.vol;function b(a,t,r,c){return '<button data-s="'+a+'" aria-label="'+r+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';}
+function dsB(a,t,r,c){return '<button data-s="'+a+'" aria-label="'+r+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';}
+function dsPinta(){var x='',m,v,ok=dsTem();if(ok){m=musD.musica;v=musD.vol;
 x='<div class="dsT">'+(/^https:\/\/i\.scdn\.co\//.test(m.capa||'')?'<img src="'+esc(m.capa)+'" alt="">':'')+'<b>'+esc(m.nome)+'</b><span>'+esc(m.artista)+(musD.onde?' · '+esc(musD.onde):'')+'</span></div><div class="dsP"><i id="dB"></i></div>';
 if(musD.presa&&dsX)x+='<div class="dsE">Na Echo, só por voz: “Alexa, próxima”, “Alexa, volume 4”.</div>';
-else{x+='<div class="dsB">'+b('anterior','Voltar','Música anterior')+(musD.tocando?b('pausar','Pausar','Pausar','main'):b('tocar','Tocar','Tocar','main'))+b('proxima','Próxima','Próxima música')+'</div>';if(v!==null&&v!==undefined)x+='<div class="dsB">'+b('-10','Vol −','Abaixar o volume')+'<em>'+v+'%</em>'+b('10','Vol +','Aumentar o volume')+'</div>';if(dsE)x+='<div class="dsE">'+dsE+'</div>';}}
+else{x+='<div class="dsB">'+dsB('anterior','Voltar','Música anterior')+(musD.tocando?dsB('pausar','Pausar','Pausar','main'):dsB('tocar','Tocar','Tocar','main'))+dsB('proxima','Próxima','Próxima música')+'</div>';if(v!==null&&v!==undefined)x+='<div class="dsB">'+dsB('-10','Vol −','Abaixar o volume')+'<em>'+v+'%</em>'+dsB('10','Vol +','Aumentar o volume')+'</div>';if(dsE)x+='<div class="dsE">'+dsE+'</div>';}}
 $('dS').style.display=ok?'block':'none';poe('dS',x);if(ok&&m.dura&&$('dB'))$('dB').style.width=musPc()+'%';}
 function dsManda(k){if(dsO||!musD||!musD.musica)return;var o={acao:k,aqui:true},ant=musD.vol,toc=musD.tocando;if(k==='10'||k==='-10'){o.acao='volume';o.valor=Math.max(0,Math.min(100,ant+(+k)));if(o.valor===ant)return;musD.vol=o.valor;}else if(k==='pausar'||k==='tocar'){musD.musica.foi=musFoi();musQ=(new Date()).getTime();musD.tocando=k==='tocar';dsV=musQ;}
 dsO=true;dsN++;dsE=o.acao==='proxima'||o.acao==='anterior'?'Trocando…':'';dsPinta();casaPede(o,function(r,e){dsO=false;dsE='';if(!r){musD.vol=ant;musD.tocando=toc;if(musD.presa)dsX=true;dsE=esc(e||'Não consegui enviar o comando.');dsET=(new Date()).getTime();}dsPinta();setTimeout(musAgora,o.acao==='volume'?4000:1200);},MUS);}
@@ -1110,13 +1114,14 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;n=[];for(i=0;i<db.feb.length;i++)if(db.feb[i].dia>=lim)n.push(db.feb[i]);db.feb=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612301945';
+var VER='202612302000';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
 x.send();}catch(e){}}
 setTimeout(versao,25000);setInterval(versao,900000);
 setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,900000);setInterval(enviar,300000);setInterval(sinc,60000);setTimeout(sinc,5000);setTimeout(enviar,3000);
+window.painelOk=1;
 })();
 </script>
 </body>
