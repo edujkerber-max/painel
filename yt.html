@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>YouTube</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:20px/26px Helvetica,Arial,sans-serif;padding:12px}
+button{font:bold 20px/24px Helvetica,Arial,sans-serif;color:#fff;background:#1c2a25;border:0;border-radius:14px;padding:0 20px;height:60px;margin:0 8px 8px 0;cursor:pointer}
+button.on{background:#ffc85c;color:#14110a}
+#cs{overflow:hidden;margin-right:-8px}#cs button{float:left;width:25%;width:calc(25% - 8px);height:64px;padding:0 6px}
+#ti{overflow:hidden;margin:6px 0 4px}#ti button{height:52px}
+#ms{font-size:22px;line-height:30px;color:#ffc85c;margin:4px 0 10px;min-height:0}
+#gr{overflow:hidden;margin-right:-12px}
+.v{float:left;width:25%;width:calc(25% - 12px);margin:0 12px 14px 0;cursor:pointer;height:210px;overflow:hidden;background:#111a17;border-radius:12px}
+.v div{height:136px;background:#16241f center center no-repeat;background-size:cover}.v p{margin:8px 10px 0;font-size:17px;line-height:21px;height:63px;overflow:hidden}
+#lk{margin:6px 0 20px}#lk input{font:20px Helvetica,Arial,sans-serif;height:60px;width:55%;padding:0 14px;border:0;border-radius:14px;margin:0 8px 8px 0;vertical-align:top}
+#tp{display:none}#q{width:100%;background:#111;margin:0 auto 12px;position:relative}#q iframe,#p{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+#tt{font-weight:bold;margin:0 0 6px;height:26px;overflow:hidden}#aj{color:#c9d6d6;font-size:17px;line-height:23px;margin:4px 0}
+@media(max-width:700px){#cs button{width:50%;width:calc(50% - 8px)}.v{width:50%;width:calc(50% - 12px)}}
+</style></head><body>
+<div id="tp"><div id="q"><div id="p"></div></div><p id="tt"></p><button id="bv">◄ Outros vídeos</button><button id="ba">Anterior</button><button id="bp">Próximo ►</button></div>
+<div id="tl"><div id="cs"></div><div id="ti"><button id="t0">Mais vistos</button><button id="t1">Novos</button></div><p id="ms"></p><div id="gr"></div>
+<div id="lk"><input id="ln" type="text" placeholder="Colar um link do YouTube" autocomplete="off" autocapitalize="off"><button id="bl">Abrir link</button></div></div>
+<p id="aj">Para voltar ao painel, aperte o botão redondo do iPad e toque no ícone do painel. Sem som? Diga “Alexa, conectar”.</p>
+<script>
+(function(){
+var CA=[['Galinha Pintadinha','UCBAb_DK4GYZqZR9MFA7y2Xg'],['Patati Patatá','UCe-BBpsnL89BMr6WbvBQ9dw'],['Bob Zoom','UCZcsG6kUpOLQZZpTMSAernw'],['Atchim e Espirro','UCjIR2X6vX6TVd-vysJ27IrQ'],['Mundo Bita','UC0cGVh96osM7yqMu0ENSKKQ'],['Palavra Cantada','UCGs6qb1ohFhDzeHbYeJlsAA'],['3 Palavrinhas','UCb08zJgXapidkizIaEN5EfQ']],
+URLF='https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/yt?c=',c=0,novo=0,L=[],G={},at=-1,pl=null,pronto=false,quer='',ped=0,erros=0,tErr=0;
+function $(i){return document.getElementById(i);}
+function txt(e,t){e.innerHTML='';e.appendChild(document.createTextNode(t));}
+function liga(i,f){$(i).onclick=f;}
+function canais(){var i,b;$('cs').innerHTML='';for(i=0;i<CA.length;i++){b=document.createElement('button');txt(b,CA[i][0]);b.className=i===c?'on':'';b.onclick=(function(k){return function(){c=k;le();};})(i);$('cs').appendChild(b);}$('t0').className=novo?'':'on';$('t1').className=novo?'on':'';}
+function pinta(){var i,d,m,p;$('gr').innerHTML='';for(i=0;i<L.length;i++){d=document.createElement('div');d.className='v';m=document.createElement('div');m.style.backgroundImage='url(https://i.ytimg.com/vi/'+L[i].id+'/mqdefault.jpg)';p=document.createElement('p');txt(p,L[i].t);d.appendChild(m);d.appendChild(p);d.onclick=(function(k){return function(){erros=0;toca(k);};})(i);$('gr').appendChild(d);}}
+function le(){var k=c+'-'+novo,n=++ped,x;canais();L=[];pinta();if(G[k]){L=G[k];txt($('ms'),'');pinta();return;}
+txt($('ms'),'Buscando os vídeos…');x=new XMLHttpRequest();x.open('GET',URLF+CA[c][1]+(novo?'&o=n':''));x.timeout=20000;
+x.onload=function(){var r=null;if(n!==ped)return;try{r=JSON.parse(x.responseText);}catch(e){}if(!r||!r.v||!r.v.length)return falha();G[k]=L=r.v.filter(function(v){return /^[\w-]{11}$/.test(v.id);});txt($('ms'),'');pinta();};
+function falha(){if(n===ped)txt($('ms'),'Não consegui buscar os vídeos. Toque no canal de novo.');}x.onerror=falha;x.ontimeout=falha;x.send();}
+function tam(){var w=document.documentElement.clientWidth-24,h=(window.innerHeight||700)-150,a=Math.min(w,Math.max(h,240)*16/9);$('q').style.width=Math.round(a)+'px';$('q').style.height=Math.round(a*9/16)+'px';}
+function mostra(id,t){clearTimeout(tErr);$('tl').style.display='none';$('tp').style.display='block';tam();txt($('tt'),t||'');window.scrollTo(0,0);$('ba').style.display=at>0?'':'none';$('bp').style.display=at>=0&&at<L.length-1?'':'none';quer=id;if(pronto)pl.loadVideoById(id);else if(!window.YT)carrega();}
+function toca(k){at=k;mostra(L[k].id,L[k].t);}
+function volta(){clearTimeout(tErr);quer='';if(pronto)pl.stopVideo();$('tp').style.display='none';$('tl').style.display='block';}
+function anda(p){if(at>=0&&L[at+p])toca(at+p);else volta();}
+function carrega(){var a=document.createElement('script');a.src='https://www.youtube.com/iframe_api';a.onerror=function(){a.parentNode.removeChild(a);txt($('tt'),'Não consegui falar com o YouTube. Volte e tente de novo.');};document.body.appendChild(a);}
+window.onYouTubeIframeAPIReady=function(){pl=new YT.Player('p',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,hl:'pt-BR',iv_load_policy:3},events:{
+onReady:function(){pronto=true;try{pl.unMute();pl.setVolume(100);}catch(e){}if(quer)pl.loadVideoById(quer);},
+onStateChange:function(e){if(!quer)return;if(e.data===1)erros=0;if(e.data===0)anda(1);},
+onError:function(){if(!quer)return;erros++;if(at<0||erros>3||!L[at+1]){txt($('tt'),'Este vídeo não abre fora do YouTube. Escolha outro.');return;}txt($('tt'),'Este vídeo não abre aqui. Indo para o próximo…');tErr=setTimeout(function(){anda(1);},1500);}}});};
+liga('t0',function(){novo=0;le();});liga('t1',function(){novo=1;le();});liga('bv',volta);liga('ba',function(){erros=0;anda(-1);});liga('bp',function(){erros=0;anda(1);});
+liga('bl',function(){var m=$('ln').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})(?![\w-])/);if(!m){txt($('ms'),'Não achei um vídeo nesse link. Copie o endereço inteiro.');window.scrollTo(0,0);return;}txt($('ms'),'');$('ln').value='';at=-1;erros=0;mostra(m[1],'');});
+window.onresize=function(){if($('tp').style.display==='block')tam();};
+var mod=true;try{new Function('return (a)=>a')();}catch(e){mod=false;}
+if(!mod){$('tl').innerHTML='';var a=document.createElement('p');a.id='ms';txt(a,'O YouTube não abre neste navegador. Abra pelo botão YouTube do painel, que usa o Puffin.');$('tl').appendChild(a);$('aj').style.display='none';}else{le();carrega();}
+})();
+</script></body></html>
