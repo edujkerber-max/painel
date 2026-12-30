@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Teste do YouTube</title>
+<style>body{margin:0;background:#000;color:#fff;font:20px/28px Helvetica,Arial,sans-serif;padding:16px}#q{width:640px;max-width:100%;height:360px;background:#16241f;margin:0 0 14px}#q iframe{width:100%;height:100%;border:0}#s{font-size:26px;line-height:34px;font-weight:bold;color:#ffc85c;margin:0 0 10px}p{margin:0 0 8px}#v{word-wrap:break-word;color:#c9d6d6;font-size:16px;line-height:22px}</style></head><body>
+<div id="q"><div id="p"></div></div><p id="s">Abrindo o player…</p><p>Se o vídeo aparecer, toque nele e veja se sai imagem e som.</p><p id="v"></p>
+<script>
+var ok=false,S=document.getElementById('s'),V=document.getElementById('v'),E={2:'endereço do vídeo inválido',5:'este navegador não toca o vídeo',100:'vídeo não encontrado',101:'vídeo não liberado fora do YouTube',150:'vídeo não liberado fora do YouTube',153:'o YouTube não reconheceu esta página'};
+function diz(t){S.innerHTML=t;}
+var arrow='não';try{new Function('return (a)=>a')();arrow='sim';}catch(e){}
+V.appendChild(document.createTextNode('Código moderno: '+arrow+'. Navegador: '+navigator.userAgent));
+window.onYouTubeIframeAPIReady=function(){new YT.Player('p',{width:'640',height:'360',videoId:'jNQXAC9IVRw',playerVars:{playsinline:1,rel:0,hl:'pt-BR'},events:{onReady:function(){ok=true;diz('1. O player abriu. Toque no vídeo.');},onStateChange:function(e){if(e.data===1)diz('2. FUNCIONOU: o vídeo está tocando.');if(e.data===3)diz('Carregando o vídeo…');},onError:function(e){ok=true;diz('Erro '+e.data+': '+(E[e.data]||'não sei o motivo'));}}});};
+var a=document.createElement('script');a.src='https://www.youtube.com/iframe_api';a.onerror=function(){diz('Não consegui falar com o YouTube.');};document.body.appendChild(a);
+setTimeout(function(){if(!ok)diz('O player não abriu em 30 segundos.');},30000);
+</script></body></html>
