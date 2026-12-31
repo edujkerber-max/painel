@@ -141,7 +141,10 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 #dS .dsP{height:5px;border-radius:3px;background:#33453e;margin:9px 0;overflow:hidden}
 #dS .dsP i{display:block;height:5px;background:#d9a441}
 #dS .dsB{display:-webkit-flex;display:flex;margin:0 -3px}
-#dS .dsB button,#dS .dsB em{-webkit-flex:1 1 0px;flex:1 1 0px;height:54px;margin:0 3px 6px;padding:0;font-size:19px;font-weight:bold;font-style:normal;line-height:54px;text-align:center;border-radius:10px}
+#dS .dsB button,#dS .dsB em{-webkit-flex:1 1 0px;flex:1 1 0px;height:54px;margin:0 3px 6px;padding:0;font-size:19px;font-weight:bold;font-style:normal;line-height:54px;text-align:center;border-radius:10px;background-color:transparent}
+#dS .dsB button{background-color:#22332d}
+#dS .dsB .ic{font-size:24px}
+#dS .dsB em{font-size:17px}
 #dS .dsB .main{background:#d9a441;color:#14110a}
 #dL{position:absolute;left:24px;bottom:16px;height:56px;margin:0;padding:0 20px 0 14px;font-size:19px;font-weight:bold;border-radius:14px;background:rgba(20,32,28,.92);border:1px solid #2c3d37}
 #dL svg{vertical-align:middle;margin:-3px 8px 0 0}
@@ -1000,11 +1003,13 @@ function musAgora(){if(!db.cod||musO||dsO||musAberta()||$('modal').style.display
 var dsO=false,dsN=0,dsU=0,dsV=0,dsE='',dsET=0,dsX=false;
 function dsTem(){return !!(musD&&musD.musica&&(musD.tocando||(new Date()).getTime()-dsV<600000));}
 function dsB(a,t,r,c){return '<button data-s="'+a+'" aria-label="'+r+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';}
-function dsPinta(){var x='',m,v,ok=dsTem();if(rdI>=0&&(rdViva()||(new Date()).getTime()-rdP<600000)){x='<div class="dsT">'+rdCard()+'</div><div class="dsB" style="margin-top:9px">'+dsB('rdv','Voltar','Canal anterior')+(rdViva()?dsB('rdp','Pausar','Pausar','main'):dsB('rdp','Tocar','Tocar','main'))+dsB('rdn','Próxima','Próximo canal')+'</div><div class="dsE">Volume: botões do iPad ou “Alexa, volume 4”.</div>';$('dS').style.display='block';poe('dS',x);return;}if(ok){m=musD.musica;v=musD.vol;
-x='<div class="dsT">'+(/^https:\/\/i\.scdn\.co\//.test(m.capa||'')?'<img src="'+esc(m.capa)+'" alt="">':'')+'<b>'+esc(m.nome)+'</b><span>'+esc(m.artista)+(musD.onde?' · '+esc(musD.onde):'')+'</span></div><div class="dsP"><i id="dB"></i></div>';
-if(musD.presa&&dsX)x+='<div class="dsE">Na Echo, só por voz: “Alexa, próxima”, “Alexa, volume 4”.</div>';
-else{x+='<div class="dsB">'+dsB('anterior','Voltar','Música anterior')+(musD.tocando?dsB('pausar','Pausar','Pausar','main'):dsB('tocar','Tocar','Tocar','main'))+dsB('proxima','Próxima','Próxima música')+'</div>';if(v!==null&&v!==undefined)x+='<div class="dsB">'+dsB('-10','Vol −','Abaixar o volume')+'<em>'+v+'%</em>'+dsB('10','Vol +','Aumentar o volume')+'</div>';if(dsE)x+='<div class="dsE">'+dsE+'</div>';}}
-$('dS').style.display=ok?'block':'none';poe('dS',x);if(ok&&m.dura&&$('dB'))$('dB').style.width=musPc()+'%';}
+function dsLin(tp,toc,vol){var r=tp==='rd';return '<div class="dsB">'+dsB(r?'rdv':'anterior','⏮','Voltar','ic')+(toc?dsB(r?'rdp':'pausar','Pausar','Pausar','main'):dsB(r?'rdp':'tocar','Tocar','Tocar','main'))+dsB(r?'rdn':'proxima','⏭','Avançar','ic')+'</div><div class="dsB">'+dsB(r?'rdx':'parar','Parar','Parar')+dsB(r?'rdm':'-10','Vol −','Abaixar o volume')+'<em>'+vol+'</em>'+dsB(r?'rdM':'10','Vol +','Aumentar o volume')+'</div>';}
+function dsPinta(){var x,m,n,rv=rdViva(),ok=!rv&&dsTem();if(ok){m=musD.musica;
+x='<div class="dsT">'+(/^https:\/\/i\.scdn\.co\//.test(m.capa||'')?'<img src="'+esc(m.capa)+'" alt="">':'')+'<b>'+esc(m.nome)+'</b><span>'+esc(m.artista)+(musD.onde?' · '+esc(musD.onde):'')+'</span></div><div class="dsP"><i id="dB"></i></div>'+dsLin('sp',musD.tocando,musD.vol===null||musD.vol===undefined?'–':musD.vol+'%')+(dsE?'<div class="dsE">'+dsE+'</div>':'');}
+else{n=RD[rdUlt.g][1][rdUlt.i][0];x='<div class="dsT">'+(rdI>=0?rdCard():'<b>Nada tocando</b><span>Toque em Tocar para ouvir '+esc(n)+'</span>')+'</div>'+dsLin('rd',rv,rdI<0?'–':rwPode()?rdVol+'%':'iPad')+(rdM||rdE?'<div class="dsE">'+esc(rdM||rdE)+'</div>':'');}
+$('dS').style.display='block';poe('dS',x);if(ok&&m.dura&&$('dB'))$('dB').style.width=musPc()+'%';}
+// Na Echo, o Spotify recusa comandos de fora; parar e pausar usam o botão "Parar música" da Alexa.
+function dsEcoPara(){var i,id='';if(alxL)for(i=0;i<alxL.length;i++)if(/parar/i.test(alxL[i].nome))id=alxL[i].id;return id;}
 // Lanterna: tela toda branca. A página não mexe no brilho do aparelho; a intensidade muda o branco.
 var lanV=100,lanT=null,lanL=false;try{lanV=+localStorage.getItem('painel-casa-lan')||100;}catch(e){}
 function lanPoe(v){lanV=Math.max(5,Math.min(100,Math.round(v/5)*5));var c=Math.round(255*Math.pow(lanV/100,1/2.2));$('lan').style.background='rgb('+c+','+c+','+c+')';$('lanI').style.width=lanV+'%';$('lanP').innerHTML=lanV+'%';}
@@ -1014,9 +1019,10 @@ function lanApaga(){lanL=false;clearTimeout(lanT);$('lan').style.display='none';
 function lanDedo(e){var t=e.touches&&e.touches[0]||e,q=$('lanB').getBoundingClientRect();if(e.preventDefault)e.preventDefault();lanPoe((t.clientX-q.left)/q.width*100);lanMostra();}
 $('lanB').addEventListener('touchstart',lanDedo,false);$('lanB').addEventListener('touchmove',lanDedo,false);$('lanB').addEventListener('mousedown',lanDedo,false);
 $('lan').onclick=function(e){var i=e.target.id;if(i==='lanX')return lanApaga();if(i==='lanA')lanPoe(lanV-10);if(i==='lanD')lanPoe(lanV+10);lanMostra();};
-function dsManda(k){if(k==='lan'){lanLiga();return;}if(k.substr(0,2)==='rd'){rdCmd(k);return;}if(dsO||!musD||!musD.musica)return;var o={acao:k,aqui:true},ant=musD.vol,toc=musD.tocando;if(k==='10'||k==='-10'){o.acao='volume';o.valor=Math.max(0,Math.min(100,ant+(+k)));if(o.valor===ant)return;musD.vol=o.valor;}else if(k==='pausar'||k==='tocar'){musD.musica.foi=musFoi();musQ=(new Date()).getTime();musD.tocando=k==='tocar';dsV=musQ;}
-dsO=true;dsN++;dsE=o.acao==='proxima'||o.acao==='anterior'?'Trocando…':'';dsPinta();casaPede(o,function(r,e){dsO=false;dsE='';if(!r){musD.vol=ant;musD.tocando=toc;if(musD.presa)dsX=true;dsE=esc(e||'Não consegui enviar o comando.');dsET=(new Date()).getTime();}dsPinta();setTimeout(musAgora,o.acao==='volume'?4000:1200);},MUS);}
-function dsAnda(){var t=(new Date()).getTime(),d=musD&&musD.tocando;if(dsE&&!dsO&&t-dsET>8000)dsE='';if(t-dsU>(d?20000:60000)||d&&musD.musica&&musD.musica.dura&&musFoi()>=musD.musica.dura&&t-dsU>4000)musAgora();dsPinta();}
+function dsManda(k){if(k==='lan'){lanLiga();return;}if(k.substr(0,2)==='rd'){rdCmd(k);return;}if(dsO||!musD||!musD.musica)return;var fim=k==='parar',o,ant=musD.vol,toc=musD.tocando,ec;if(fim)k='pausar';o={acao:k,aqui:true};if(k==='pausar'&&musD.presa){ec=dsEcoPara();if(ec)o={acao:'alexa',valor:ec};}else if(musD.presa&&dsX){dsE='Na Echo, isso é só por voz: “Alexa, '+(k==='10'||k==='-10'?'volume 4':k==='anterior'?'voltar música':k==='tocar'?'continuar':'próxima')+'”.';dsET=(new Date()).getTime();dsPinta();return;}if(k==='10'||k==='-10'){o.acao='volume';o.valor=Math.max(0,Math.min(100,ant+(+k)));if(ant===null||ant===undefined){dsE='Este aparelho não informa o volume.';dsET=(new Date()).getTime();dsPinta();return;}if(o.valor===ant)return;musD.vol=o.valor;}else if(k==='pausar'||k==='tocar'){musD.musica.foi=musFoi();musQ=(new Date()).getTime();musD.tocando=k==='tocar';dsV=fim?0:musQ;}
+dsO=true;dsN++;dsE=o.acao==='proxima'||o.acao==='anterior'?'Trocando…':'';dsPinta();casaPede(o,function(r,e){dsO=false;dsE='';if(!r){musD.vol=ant;musD.tocando=toc;dsV=(new Date()).getTime();if(musD.presa)dsX=true;dsE=musD.presa&&/voz/.test(e||'')?'Na Echo, isso é só por voz: “Alexa, próxima”, “Alexa, volume 4”.':esc(e||'Não consegui enviar o comando.');dsET=(new Date()).getTime();}dsPinta();setTimeout(musAgora,o.acao==='volume'?4000:1200);},MUS);}
+function dsAnda(){var t=(new Date()).getTime(),d=musD&&musD.tocando;if(dsE&&!dsO&&t-dsET>8000)dsE='';if(t-dsU>(d?20000:60000)||d&&musD.musica&&musD.musica.dura&&musFoi()>=musD.musica.dura&&t-dsU>4000)musAgora();if(!alxL&&!alxPd&&db.cod){alxPd=1;alxPede('alexal');}dsPinta();}
+var alxPd=0;
 // Rádio no próprio iPad: canais de música que o Safari antigo toca sozinho. v = Vagalume.FM, s = StreamTheWorld, h = endereço direto.
 var RD=[['Rock',[['Queen','v1498761012966340'],['Guns N’ Roses','v1498674064969547'],['Bon Jovi','v165577643598331'],['Nirvana','v1498151997992567'],['Rock clássico','v14647977281792658143'],['Baladas de rock','v1464720376206867533'],['89 FM','sRADIO_89FM_ADP.aac'],['Kiss FM','sRADIO_KISSFM_ADP.aac']]],
 ['Rock nacional',[['Charlie Brown Jr.','v1496775483807602'],['Legião Urbana','v1495571049862105'],['Pop rock Brasil','v14671417541091220806'],['Nova Brasil FM','sNOVABRASIL_SPAAC.aac']]],
@@ -1025,24 +1031,46 @@ var RD=[['Rock',[['Queen','v1498761012966340'],['Guns N’ Roses','v149867406496
 ['Crianças',[['Disney','v1520610897818233'],['Festa de criança (internacional)','v1491501256193510'],['Rádio Disney','sDISNEY_BRA_SP.mp3']]],
 ['Campo Grande',[['Blink 102','sBLINK102FMAAC.aac'],['Cidade 97','hhttps://radio.megadj.com.br/listen/cidade97/radio.mp3']]]],
 rdA=null,rdG=0,rdT=0,rdI=-1,rdS='',rdE='',rdN=0,rdF=0,rdK=0,rdU=0,rdP=0,rdB={};
+// Motor com volume: o iPad ignora o volume do <audio>. Nos canais 'v' o painel baixa os trechos e toca com ganho próprio.
+// Só entra quando o volume sai de 100%; se o iPad não aceitar, volta ao <audio>.
+var rwC=null,rwG=null,rwOn=false,rwOk=true,rwN=0,rwQ=[],rwV={},rwF=0,rwL=[],rwB=false,rwT0=0,rwU=0,rwPr=0,rdVol=100,rdM='',rdMT=0,rdUlt={g:2,i:0};
+try{rdVol=+localStorage.getItem('painel-casa-rdvol')||100;var rdJ=JSON.parse(localStorage.getItem('painel-casa-rdult')||'null');if(rdJ&&RD[rdJ.g]&&RD[rdJ.g][1][rdJ.i])rdUlt=rdJ;}catch(e){}
+function rdAg(){return (new Date()).getTime();}
+function rdCod(){return rdI<0?'':RD[rdG][1][rdI][1];}
+function rwPode(){return rwOk&&rdCod().charAt(0)==='v'&&!!(window.AudioContext||window.webkitAudioContext);}
+function rwAcorda(){var K=window.AudioContext||window.webkitAudioContext,b,n;if(!K)return false;try{if(!rwC){rwC=new K();rwG=rwC.createGain();rwG.connect(rwC.destination);}if(rwC.resume)rwC.resume();b=rwC.createBuffer(1,1,22050);n=rwC.createBufferSource();n.buffer=b;n.connect(rwC.destination);n.start(0);return true;}catch(e){return false;}}
+function rwGanho(){if(rwG)rwG.gain.value=Math.pow(rdVol/100,1.6);}
+function rwPara(){rwN++;rwOn=false;rwB=false;var i;for(i=0;i<rwL.length;i++)try{rwL[i].onended=null;rwL[i].stop(0);rwL[i].disconnect();}catch(e){}rwL=[];rwQ=[];rwV={};rwF=0;}
+function rwLiga(){rwPara();if(!rwAcorda())return false;rwOn=true;rwGanho();rwT0=rdAg();rwU=rwC.currentTime;rwPr=0;rwLista(rwN);return true;}
+function rwPega(u,bin,cb){var x=new XMLHttpRequest();x.open('GET',u,true);if(bin)x.responseType='arraybuffer';x.timeout=20000;x.onload=function(){cb(x.status===200?(bin?x.response:x.responseText):null);};x.onerror=x.ontimeout=function(){cb(null);};x.send();}
+function rwLista(n){rwPr=rdAg();rwPega(rdUrl(rdCod())+'?t='+rwPr,false,function(t){if(n!==rwN)return;var l=t&&t.match(/https:\/\/\S+\.aac/g),i;if(l){if(!rwF&&!rwQ.length)l=l.slice(-3);for(i=0;i<l.length;i++)if(!rwV[l[i]]){rwV[l[i]]=1;rwQ.push(l[i]);}}rwAnda();});}
+function rwCorta(b){var u=new Uint8Array(b,0,10),k;if(u[0]===73&&u[1]===68&&u[2]===51){k=10+((u[6]&127)<<21|(u[7]&127)<<14|(u[8]&127)<<7|(u[9]&127));if(k<b.byteLength)return b.slice(k);}return b;}
+function rwAnda(){if(!rwOn||rwB)return;var n=rwN,u;if(rwF&&rwF-rwC.currentTime>25)return;if(!rwQ.length){if(rdAg()-rwPr>7000)rwLista(n);return;}rwB=true;u=rwQ.shift();
+rwPega(u,true,function(b){if(n!==rwN)return;if(!b){rwB=false;return;}function ruim(){if(n===rwN){rwB=false;if(!rwF&&!rwQ.length)rwFalha();}}
+try{rwC.decodeAudioData(rwCorta(b),function(d){if(n!==rwN)return;var q=rwC.createBufferSource(),ini=Math.max(rwC.currentTime+0.05,rwF);q.buffer=d;q.connect(rwG);q.onended=function(){var j=rwL.indexOf(q);if(j>=0)rwL.splice(j,1);try{q.disconnect();q.buffer=null;}catch(e){}};q.start(ini);rwL.push(q);if(!rwF){try{rdA.pause();rdA.removeAttribute('src');rdA.load();}catch(e){}rdS='toca';rdF=0;rdP=rdAg();rdPinta();}rwF=ini+d.duration;rwB=false;rwAnda();},ruim);}catch(e){ruim();}});}
+// O motor não funcionou neste aparelho: volta ao áudio comum, sempre com um toque da pessoa para não tocar alto de surpresa.
+function rwFalha(){var tocava=rdA&&!rdA.paused&&!!rdA.src;rwPara();rwOk=false;rdVol=100;rdDiz('Este iPad não deixou controlar por aqui. Use os botões dele ou “Alexa, volume 4”.');if(!tocava)rdS='pausa';rdPinta();}
+function rdDiz(t){rdM=t;rdMT=rdAg();}
+function rdVolume(p){var v;if(rdI<0){rdDiz('Ligue a rádio primeiro.');return rdPinta();}if(!rwPode()){rdDiz('Neste canal, o volume é nos botões do iPad ou “Alexa, volume 4”.');return rdPinta();}v=Math.max(10,Math.min(100,rdVol+p));if(v===rdVol)rdDiz(p>0?'Já está no máximo daqui. Aumente nos botões do iPad.':'Já está no mínimo.');else rdM='';rdVol=v;try{localStorage.setItem('painel-casa-rdvol',String(v));}catch(e){}if(rwOn)rwGanho();else if(rdViva()&&v<100){rdDiz('Ajustando…');if(!rwLiga())rwFalha();}rdPinta();}
+setInterval(function(){if(rdM&&rdAg()-rdMT>8000){rdM='';if(rwOn||rdI>=0)rdPinta();}if(!rwOn)return;rwAnda();if(rwC.currentTime!==rwU){rwU=rwC.currentTime;}var t=rdAg();if(!rwF){if(t-rwT0>25000)rwFalha();}else if(rwC.currentTime>rwF+1){if(!rwT0)rwT0=t;else if(t-rwT0>30000){rwT0=t;rdFalha('parou');}}else rwT0=0;},1000);
 function rdUrl(c){var k=c.charAt(0),v=c.substr(1);return k==='v'?'https://stream.vagalume.fm/hls/'+v+'/aac.m3u8':k==='s'?'https://playerservices.streamtheworld.com/api/livestream-redirect/'+v:v;}
 function rdNome(){return rdI<0?'':RD[rdG][1][rdI][0];}
-function rdViva(){return rdS==='toca'||rdS==='abre';}
+function rdViva(){return rdI>=0&&(rdS==='toca'||rdS==='abre');}
 function rdCria(){if(rdA)return;rdA=new Audio();rdA.addEventListener('playing',function(){if(rdI<0||rdS==='pausa')return;rdS='toca';rdF=0;rdK=0;rdP=(new Date()).getTime();rdPinta();},false);
-rdA.addEventListener('error',function(){if(rdI>=0&&rdViva())rdFalha('erro'+(rdA.error?rdA.error.code:0));},false);
-rdA.addEventListener('pause',function(){if(rdS==='toca'&&!rdA.error&&!rdA.ended){rdS='pausa';rdPinta();}},false);}
-function rdToca(g,i,man){rdCria();if(man){rdE='';rdF=0;rdK=0;}rdG=g;rdI=i;rdS='abre';rdN=(new Date()).getTime();rdU=-1;var p;try{rdA.src=rdUrl(RD[g][1][i][1]);rdA.load();p=rdA.play();if(p&&p['catch'])p['catch'](function(){});}catch(e){}rdPinta();}
+rdA.addEventListener('error',function(){if(!rwOn&&rdI>=0&&rdViva())rdFalha('erro'+(rdA.error?rdA.error.code:0));},false);
+rdA.addEventListener('pause',function(){if(rwOn)return;if(rdS==='toca'&&!rdA.error&&!rdA.ended){rdS='pausa';rdPinta();}},false);}
+function rdToca(g,i,man){rdCria();if(man){rdE='';rdF=0;rdK=0;}rwPara();rdG=g;rdI=i;rdS='abre';rdM='';rdUlt={g:g,i:i};try{localStorage.setItem('painel-casa-rdult',JSON.stringify(rdUlt));}catch(e){}rdN=(new Date()).getTime();rdU=-1;var p;if(rdVol<100&&rwPode()){try{rdA.pause();rdA.removeAttribute('src');}catch(e){}if(rwLiga()){rdPinta();return;}rwOk=false;rdVol=100;}try{rdA.src=rdUrl(RD[g][1][i][1]);rdA.load();p=rdA.play();if(p&&p['catch'])p['catch'](function(){});}catch(e){}rdPinta();}
 function rdFalha(t){var l=RD[rdG][1],n=l.length,era=rdNome(),j;if(rdK<1&&rdP&&(new Date()).getTime()-rdP<1000*3600*24&&rdU>5){rdK++;rdToca(rdG,rdI);return;}rdB[l[rdI][1]]=1;rdF++;
-for(j=1;j<n;j++)if(!rdB[l[(rdI+j)%n][1]])break;if(rdF>=n||j>=n){rdS='';rdE='Nenhum canal de '+RD[rdG][0]+' abriu agora. Tente outro estilo.';rdB={};rdI=-1;try{rdA.pause();}catch(e){}rdPinta();return;}
+for(j=1;j<n;j++)if(!rdB[l[(rdI+j)%n][1]])break;if(rdF>=n||j>=n){rdS='';rdE='Nenhum canal de '+RD[rdG][0]+' abriu agora. Tente outro estilo.';rdB={};rdI=-1;rwPara();try{rdA.pause();}catch(e){}rdPinta();return;}
 rdE='“'+era+'” não abriu. Mudei para o próximo.';rdToca(rdG,(rdI+j)%n);}
-function rdCmd(k){var n,j,i;if(rdI<0)return;if(k==='rdp'){if(rdViva()){rdS='pausa';rdA.pause();rdA.removeAttribute('src');rdA.load();rdP=(new Date()).getTime();rdPinta();}else rdToca(rdG,rdI,true);}
-else if(k==='rdx'){rdS='';rdI=-1;rdE='';rdA.pause();rdA.removeAttribute('src');rdA.load();rdPinta();}
+function rdCmd(k){var n,j,i;if(rdI<0){if(k==='rdm'||k==='rdM')return rdVolume(0);if(k==='rdx')return;rdCria();if(k==='rdp')return rdToca(rdUlt.g,rdUlt.i,true);rdG=rdUlt.g;rdI=rdUlt.i;}if(k==='rdm'||k==='rdM')return rdVolume(k==='rdM'?10:-10);if(k==='rdp'){if(rdViva()){rdS='pausa';rwPara();rdA.pause();rdA.removeAttribute('src');rdA.load();rdP=(new Date()).getTime();rdPinta();}else rdToca(rdG,rdI,true);}
+else if(k==='rdx'){rdS='';rdI=-1;rdE='';rdM='';rwPara();rdA.pause();rdA.removeAttribute('src');rdA.load();rdPinta();}
 else{n=RD[rdG][1].length;i=rdI;for(j=0;j<n;j++){i=(i+(k==='rdn'?1:n-1))%n;if(!rdB[RD[rdG][1][i][1]])break;}rdToca(rdG,i,true);}}
 // Vigia: se o canal demora para abrir ou o som para no meio, tenta de novo ou troca.
-setInterval(function(){if(rdI<0||!rdViva()||!rdA)return;var t=(new Date()).getTime(),c=rdA.currentTime||0;if(rdS==='abre'){if(t-rdN>20000)rdFalha('demora');return;}if(c!==rdU){rdU=c;rdN=t;}else if(t-rdN>25000)rdFalha('parou');},2000);
+setInterval(function(){if(rdI<0||!rdViva()||!rdA||rwOn&&(rwF||!rdA.src))return;var t=(new Date()).getTime(),c=rdA.currentTime||0;if(rdS==='abre'){if(t-rdN>20000)rdFalha('demora');return;}if(c!==rdU){rdU=c;rdN=t;}else if(t-rdN>25000)rdFalha('parou');},2000);
 function rdCard(){return '<b>📻 '+esc(rdNome())+'</b><span>'+(rdS==='toca'?'tocando no iPad':rdS==='abre'?'abrindo…':'parado')+' · '+esc(RD[rdG][0])+'</span>';}
-function rdHtml(){var x='<h3>📻 Direto no iPad</h3>',i,l=RD[rdT][1];if(rdI>=0)x+='<div class="ap'+(rdS==='toca'?' lig':'')+'">'+rdCard()+'<div class="ct">'+bt('rd','rdv','','⏮ Anterior')+(rdViva()?bt('rd','rdp','','Pausar','warn'):bt('rd','rdp','','Tocar','main'))+bt('rd','rdn','','Próxima ⏭')+bt('rd','rdx','','Desligar')+'</div></div>';
-if(rdE)x+='<p class="rdE">'+esc(rdE)+'</p>';x+='<div class="mt">';for(i=0;i<RD.length;i++)x+=bt('rdt',String(i),'',RD[i][0],i===rdT?'main':'');x+='</div><div class="ap"><div class="ct">';for(i=0;i<l.length;i++)x+=bt('rdc',rdT+'-'+i,'',esc(l[i][0]),rdI===i&&rdG===rdT?'on':'');return x+'</div><span>São canais de rádio pela internet: você escolhe o estilo ou o artista, não a faixa. Volume nos botões do iPad ou pela Alexa.</span></div>';}
+function rdHtml(){var x='<h3>📻 Direto no iPad</h3>',i,l=RD[rdT][1];if(rdI>=0)x+='<div class="ap'+(rdS==='toca'?' lig':'')+'">'+rdCard()+'<div class="ct">'+bt('rd','rdv','','⏮ Anterior')+(rdViva()?bt('rd','rdp','','Pausar','warn'):bt('rd','rdp','','Tocar','main'))+bt('rd','rdn','','Próxima ⏭')+bt('rd','rdx','','Parar')+'<br>'+bt('rd','rdm','','Volume −')+'<i>'+(rwPode()?rdVol+'%':'iPad')+'</i>'+bt('rd','rdM','','Volume +')+'</div>'+(rdM?'<span>'+esc(rdM)+'</span>':'')+'</div>';
+if(rdE)x+='<p class="rdE">'+esc(rdE)+'</p>';x+='<div class="mt">';for(i=0;i<RD.length;i++)x+=bt('rdt',String(i),'',RD[i][0],i===rdT?'main':'');x+='</div><div class="ap"><div class="ct">';for(i=0;i<l.length;i++)x+=bt('rdc',rdT+'-'+i,'',esc(l[i][0]),rdI===i&&rdG===rdT?'on':'');return x+'</div><span>São canais de rádio pela internet: você escolhe o estilo ou o artista, não a faixa. Nas rádios FM, o volume é só nos botões do iPad ou pela Alexa.</span></div>';}
 function rdPinta(){if($('rd'))$('rd').innerHTML=rdHtml();if(ativo())dsPinta();else if($('modal').style.display!=='block'&&!conf)pintar();}
 function musHtml(){var x='',i,ok=false,d=musD;if(!d)return '<p>'+(musE?'':'Procurando a caixa de som…')+'</p>';
 x='<div class="ap'+(d.tocando?' lig':'')+'">'+(d.musica&&/^https:\/\/i\.scdn\.co\//.test(d.musica.capa||'')?'<img class="capa" src="'+esc(d.musica.capa)+'" alt="">':'')+'<b>'+(d.musica?esc(d.musica.nome):'Nada tocando')+'</b><span>'+(d.musica?esc(d.musica.artista):'Escolha onde tocar e uma playlist')+'</span><span>'+(d.onde?(d.tocando?'tocando em ':'parado em ')+esc(d.onde):'')+(musO?' · enviando…':'')+'</span>'+(d.musica&&d.musica.dura?'<div class="pg"><i id="mB" style="width:'+musPc()+'%"></i></div><span id="mT">'+musTp()+'</span>':'');
@@ -1159,7 +1187,7 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;n=[];for(i=0;i<db.feb.length;i++)if(db.feb[i].dia>=lim)n.push(db.feb[i]);db.feb=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612302130';
+var VER='202612302230';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if(lanL||rdI>=0&&rdViva()||$('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
