@@ -144,6 +144,15 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 #dS .dsB{display:-webkit-flex;display:flex;margin:0 -3px}
 #dS .dsB button,#dS .dsB em{-webkit-flex:1 1 0px;flex:1 1 0px;height:54px;margin:0 3px 6px;padding:0;font-size:19px;font-weight:bold;font-style:normal;line-height:54px;text-align:center;border-radius:10px}
 #dS .dsB .main{background:#d9a441;color:#14110a}
+#dL{position:absolute;left:24px;bottom:16px;height:56px;margin:0;padding:0 20px 0 14px;font-size:19px;font-weight:bold;border-radius:14px;background:rgba(20,32,28,.92);border:1px solid #2c3d37}
+#dL svg{vertical-align:middle;margin:-3px 8px 0 0}
+#lan{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:#fff}
+#lanC{position:absolute;left:50%;bottom:28px;width:700px;margin-left:-350px;height:84px;padding:10px;box-sizing:border-box;-webkit-box-sizing:border-box;border-radius:20px;background:rgba(20,28,25,.88);display:-webkit-flex;display:flex}
+#lanC button{height:64px;margin:0;padding:0;width:72px;font-size:36px;font-weight:bold;line-height:60px;border-radius:14px;background:#2b3d36;color:#fff}
+#lanC #lanX{width:140px;font-size:22px;margin-left:12px;background:#d9a441;color:#14110a}
+#lanB{-webkit-flex:1 1 0px;flex:1 1 0px;position:relative;height:64px;margin:0 10px;border-radius:14px;background:#0d1412;overflow:hidden}
+#lanI{position:absolute;left:0;top:0;bottom:0;background:#f4efe0}
+#lanP{position:absolute;left:0;right:0;top:0;line-height:64px;text-align:center;font-size:24px;color:#d9a441}
 p.rdE{color:#ffc85c;font-weight:bold}
 #dS .dsE{font-size:16px;line-height:21px;color:#ffc85c}
 #dK #c3{margin:0;-webkit-transition:none;transition:none}
@@ -154,7 +163,7 @@ p.rdE{color:#ffc85c;font-weight:bold}
 .viva #dD{font-size:24px;line-height:30px;margin-top:2px}
 .viva #dT{font-size:52px;line-height:54px;margin-top:8px}
 .viva #dC{font-size:19px;line-height:25px;max-width:330px}
-.viva #dA{position:fixed;left:24px;bottom:18px;width:270px;margin:0;font-size:19px;line-height:25px}
+.viva #dA{position:fixed;left:24px;bottom:86px;width:270px;margin:0;font-size:19px;line-height:25px}
 .viva #dM{right:20px;top:16px;width:342px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 8px 8px}
 .viva #dM table{font-size:22px;line-height:28px}
 .viva #dM th{font-size:16px;height:26px}
@@ -300,6 +309,7 @@ p.rdE{color:#ffc85c;font-weight:bold}
 #pT,#pC,#pR{left:0;right:0;width:100%;border-left:0}
 #pT{top:0;height:32%}#pC{top:32%;height:36%;bottom:auto}#pR{top:68%}
 }
+@media (max-width:760px){#lanC{left:10px;right:10px;width:auto;margin:0}#lanC button{width:54px}#lanC #lanX{width:92px;font-size:18px}}
 @media (max-width:560px){
 .viva #dE{left:16px;right:16px;padding-top:12px}
 .viva #dH{font-size:84px;line-height:84px;letter-spacing:-3px}
@@ -352,7 +362,8 @@ p.rdE{color:#ffc85c;font-weight:bold}
 <div class="pn" id="pR"><h2>Anotado hoje</h2><button id="bN">Anotar</button><button id="bR">Histórico</button><div class="rol" id="lR"></div></div></div>
 <div class="vw" id="vA"><div class="pn" id="pA"><h2>Agenda</h2><button id="bK">Calendário</button><button id="bA">Editar</button><div class="rol" id="lA"></div></div></div>
 <div id="cena"></div><div id="barra"></div>
-<div id="desc"><div id="dK"></div><div id="dE"><div id="dH"></div><div id="dD"></div><div id="dT"></div><div id="dC"></div><div id="dA"></div></div><div id="dM"></div><div id="dS"></div></div>
+<div id="desc"><div id="dK"></div><div id="dE"><div id="dH"></div><div id="dD"></div><div id="dT"></div><div id="dC"></div><div id="dA"></div></div><div id="dM"></div><div id="dS"></div><button id="dL" data-s="lan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4l-2 3v11H9V10L7 7zM7 7h10M12 13v2"></path></svg>Lanterna</button></div>
+<div id="lan"><div id="lanC"><button id="lanA">−</button><div id="lanB"><i id="lanI"></i><b id="lanP"></b></div><button id="lanD">+</button><button id="lanX">Apagar</button></div></div>
 <div id="modal"><div id="cx"></div></div>
 <script>
 (function(){function v(){if(window.painelOk)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:99;background:#000;color:#fff;font:26px/36px Helvetica,Arial,sans-serif;padding:120px 60px;text-align:center';d.innerHTML='O painel não abriu.<br>Seus registros estão guardados. Vou tentar de novo em 1 minuto.';document.body.appendChild(d);setTimeout(function(){location.replace(location.pathname+'?r='+(new Date()).getTime());},60000);}setTimeout(v,12000);})();
@@ -673,7 +684,7 @@ function c3Le(k){if(!plT||!plT.f3||c3I[k]||c3P===k||!db.cod)return;c3P=k;casaPed
 // fila unica de imagens particulares
 function imL(k){if(c3I[k]!==undefined||!db.cod)return;c3I[k]=null;imF.push(k);imV();}
 function imV(){if(imO||!imF.length)return;var k=imF.shift();imO=true;casaPede({acao:'img',valor:k},function(r){imO=false;if(r&&r.img){c3I[k]=r.img;if(k==='prof'||k.indexOf('s_')===0)fmImg(k);else if(casaAberta()&&cqD)c3Perto();}else{delete c3I[k];}imV();},PLU);}
-function c3Viva(){return casaAberta()||ativo()&&!!$('c3');}
+function c3Viva(){return !lanL&&(casaAberta()||ativo()&&!!$('c3'));}
 function pdDe(k){return plT&&plT.perto&&plT.perto[k]||null;}
 function pdAp(p){for(var i=0;casaL&&i<casaL.length;i++)if(new RegExp(p.re,'i').test(casaL[i].nome))return casaL[i];return null;}
 function ultDe(a){return a&&db.ult&&db.ult[a.id]||null;}
@@ -997,7 +1008,16 @@ x='<div class="dsT">'+(/^https:\/\/i\.scdn\.co\//.test(m.capa||'')?'<img src="'+
 if(musD.presa&&dsX)x+='<div class="dsE">Na Echo, só por voz: “Alexa, próxima”, “Alexa, volume 4”.</div>';
 else{x+='<div class="dsB">'+dsB('anterior','Voltar','Música anterior')+(musD.tocando?dsB('pausar','Pausar','Pausar','main'):dsB('tocar','Tocar','Tocar','main'))+dsB('proxima','Próxima','Próxima música')+'</div>';if(v!==null&&v!==undefined)x+='<div class="dsB">'+dsB('-10','Vol −','Abaixar o volume')+'<em>'+v+'%</em>'+dsB('10','Vol +','Aumentar o volume')+'</div>';if(dsE)x+='<div class="dsE">'+dsE+'</div>';}}
 $('dS').style.display=ok?'block':'none';poe('dS',x);if(ok&&m.dura&&$('dB'))$('dB').style.width=musPc()+'%';}
-function dsManda(k){if(k.substr(0,2)==='rd'){rdCmd(k);return;}if(dsO||!musD||!musD.musica)return;var o={acao:k,aqui:true},ant=musD.vol,toc=musD.tocando;if(k==='10'||k==='-10'){o.acao='volume';o.valor=Math.max(0,Math.min(100,ant+(+k)));if(o.valor===ant)return;musD.vol=o.valor;}else if(k==='pausar'||k==='tocar'){musD.musica.foi=musFoi();musQ=(new Date()).getTime();musD.tocando=k==='tocar';dsV=musQ;}
+// Lanterna: tela toda branca. A página não mexe no brilho do aparelho; a intensidade muda o branco.
+var lanV=100,lanT=null,lanL=false;try{lanV=+localStorage.getItem('painel-casa-lan')||100;}catch(e){}
+function lanPoe(v){lanV=Math.max(5,Math.min(100,Math.round(v/5)*5));var c=Math.round(255*Math.pow(lanV/100,1/2.2));$('lan').style.background='rgb('+c+','+c+','+c+')';$('lanI').style.width=lanV+'%';$('lanP').innerHTML=lanV+'%';}
+function lanMostra(){$('lanC').style.display='';clearTimeout(lanT);lanT=setTimeout(function(){$('lanC').style.display='none';},6000);}
+function lanLiga(){lanL=true;lanPoe(lanV);$('lan').style.display='block';lanMostra();}
+function lanApaga(){lanL=false;clearTimeout(lanT);$('lan').style.display='none';mexe();try{localStorage.setItem('painel-casa-lan',String(lanV));}catch(e){}}
+function lanDedo(e){var t=e.touches&&e.touches[0]||e,q=$('lanB').getBoundingClientRect();if(e.preventDefault)e.preventDefault();lanPoe((t.clientX-q.left)/q.width*100);lanMostra();}
+$('lanB').addEventListener('touchstart',lanDedo,false);$('lanB').addEventListener('touchmove',lanDedo,false);$('lanB').addEventListener('mousedown',lanDedo,false);
+$('lan').onclick=function(e){var i=e.target.id;if(i==='lanX')return lanApaga();if(i==='lanA')lanPoe(lanV-10);if(i==='lanD')lanPoe(lanV+10);lanMostra();};
+function dsManda(k){if(k==='lan'){lanLiga();return;}if(k.substr(0,2)==='rd'){rdCmd(k);return;}if(dsO||!musD||!musD.musica)return;var o={acao:k,aqui:true},ant=musD.vol,toc=musD.tocando;if(k==='10'||k==='-10'){o.acao='volume';o.valor=Math.max(0,Math.min(100,ant+(+k)));if(o.valor===ant)return;musD.vol=o.valor;}else if(k==='pausar'||k==='tocar'){musD.musica.foi=musFoi();musQ=(new Date()).getTime();musD.tocando=k==='tocar';dsV=musQ;}
 dsO=true;dsN++;dsE=o.acao==='proxima'||o.acao==='anterior'?'Trocando…':'';dsPinta();casaPede(o,function(r,e){dsO=false;dsE='';if(!r){musD.vol=ant;musD.tocando=toc;if(musD.presa)dsX=true;dsE=esc(e||'Não consegui enviar o comando.');dsET=(new Date()).getTime();}dsPinta();setTimeout(musAgora,o.acao==='volume'?4000:1200);},MUS);}
 function dsAnda(){var t=(new Date()).getTime(),d=musD&&musD.tocando;if(dsE&&!dsO&&t-dsET>8000)dsE='';if(t-dsU>(d?20000:60000)||d&&musD.musica&&musD.musica.dura&&musFoi()>=musD.musica.dura&&t-dsU>4000)musAgora();dsPinta();}
 // Rádio no próprio iPad: canais de música que o Safari antigo toca sozinho. v = Vagalume.FM, s = StreamTheWorld, h = endereço direto.
@@ -1144,10 +1164,10 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;n=[];for(i=0;i<db.feb.length;i++)if(db.feb[i].dia>=lim)n.push(db.feb[i]);db.feb=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612302040';
+var VER='202612302120';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
-if(rdI>=0&&rdViva()||$('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
+if(lanL||rdI>=0&&rdViva()||$('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
 x.send();}catch(e){}}
 setTimeout(versao,25000);setInterval(versao,900000);
 setInterval(function(){relogio();descanso();},1000);setInterval(function(){if($('modal').style.display!=='block')pintar();},30000);setInterval(clima,900000);setInterval(enviar,300000);setInterval(sinc,60000);setTimeout(sinc,5000);setTimeout(enviar,3000);
