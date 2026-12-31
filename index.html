@@ -132,6 +132,7 @@ td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #2a3b34;vert
 #dM td.hj i{background:#1c1a12}
 #dK{display:none;position:absolute;left:50%;bottom:-16px;width:890px;margin-left:-445px;pointer-events:none}
 #desc.viva #dK,#desc #dK{display:block}
+.ytL{display:inline-block;background:#d9a441;color:#14110a;font-weight:bold;font-size:24px;line-height:64px;padding:0 34px;border-radius:12px;text-decoration:none}
 #dS{display:none;position:absolute;right:20px;bottom:16px;width:358px;background:rgba(10,18,16,.88);border:1px solid #2c3d37;border-radius:14px;padding:10px;cursor:default}
 #dS .dsT{overflow:hidden;height:56px}
 #dS img{float:left;width:56px;height:56px;border-radius:8px;margin-right:10px}
@@ -976,7 +977,7 @@ function casa(){if(!db.cod){abrir('<h2>🏠 Casa</h2><p>Para controlar os aparel
 casaE='';cqS='';cqD='';abrir((plT?'':'<h2>🏠 Casa</h2>')+'<div id="casa"></div><div id="erro"></div><div class="bs">'+bt('fechar','','','Voltar ao painel','main')+bt('casar','','','Atualizar')+bt('casat3','','','Ver todos os aparelhos')+bt('casap','','','Procurar aparelhos')+'</div>');casaPinta();casaLe();plLe();}
 function casaManda(i,ac,v){var a=casaL&&casaL[i];if(!a||a.ocupado)return;a.ocupado=true;casaE='';casaPinta();casaPede({acao:ac,id:a.id,valor:v},function(r,e){var k;a.ocupado=false;if(r&&r.aparelho){for(k in r.aparelho)a[k]=r.aparelho[k];casaE='';if(ac==='tecla')ultPoe(a,v);fmManda(a);}else casaE=esc(a.nome)+': '+(e||'não consegui enviar o comando.');casaPinta();clearTimeout(casaT);casaT=setTimeout(function(){if(casaAberta()&&!casaE)casaLe();},6000);});}
 // Vídeos: o player do YouTube não roda no Safari antigo, então abre a página yt.html no Puffin
-function ytAbre(g){if($('modal').style.display==='block')fechar();aba='inicio';menu();abrir('<h2>▶ YouTube</h2><p>Abrindo no Puffin…</p><p>Se o iPad perguntar, toque em Abrir. Para sair o som na Echo, diga “Alexa, conectar”.</p><p>Se nada abrir, confira se o Puffin está instalado.</p><div class="bs">'+bt('fechar','','','Voltar ao painel','main')+bt('yt',g==='1'?'1':'','','Abrir de novo')+'</div>');window.location.href='puffins://edujkerber-max.github.io/painel/yt.html?g='+(g==='1'?1:0);}
+function ytAbre(g){if($('modal').style.display==='block')fechar();aba='inicio';menu();var u='edujkerber-max.github.io/painel/yt.html?g='+(g==='1'?1:0);abrir('<h2>▶ YouTube</h2><p>Abrindo no Puffin…</p><p>Se o iPad perguntar, toque em Abrir. Se não abrir sozinho, toque no botão amarelo.</p><p><a class="ytL" href="puffins://'+u+'">Abrir no Puffin</a></p><p>Também dá para abrir o Puffin e digitar: <b>'+u+'</b></p><p>Sem som na Echo? Diga “Alexa, conectar”.</p><div class="bs">'+bt('fechar','','','Voltar ao painel')+'</div>');window.location.href='puffins://'+u;}
 // Música: comanda o Spotify na caixa de som
 var alxL=null,alxU=0,alxF=false,alxB='',musQ=0,musD=null,musL=null,musE='',musO=false,musN=0,MUS='https://ddvrgjqhufijpwfjvfeb.supabase.co/functions/v1/musica';
 function musAberta(){return $('modal').style.display==='block'&&!!$('mus');}
@@ -1114,7 +1115,7 @@ document.addEventListener('touchstart',mexe,false);document.addEventListener('mo
 (function(){ler();var lim=iso(mais(new Date(),-120)),n=[],i;for(i=0;i<db.reg.length;i++)if(db.reg[i].dia>=lim)n.push(db.reg[i]);db.reg=n;n=[];for(i=0;i<db.coc.length;i++)if(db.coc[i].dia>=lim)n.push(db.coc[i]);db.coc=n;n=[];for(i=0;i<db.ref.length;i++)if(db.ref[i].dia>=lim)n.push(db.ref[i]);db.ref=n;n=[];for(i=0;i<db.nts.length;i++)if(db.nts[i].dia>=lim)n.push(db.nts[i]);db.nts=n;n=[];for(i=0;i<db.feb.length;i++)if(db.feb[i].dia>=lim)n.push(db.feb[i]);db.feb=n;})();
 relogio();pintar();clima();
 // Atualização automática: compara a versão no ar com esta e recarrega fora de uso.
-var VER='202612302000';
+var VER='202612302010';
 function versao(){var x=new XMLHttpRequest();try{x.open('GET',location.pathname+'?x='+(new Date()).getTime(),true);x.timeout=20000;
 x.onload=function(){var m=x.status===200&&/var VER='(\d+)'/.exec(x.responseText);if(!m||+m[1]<=+VER||location.search.indexOf('v='+m[1])>=0)return;
 if($('modal').style.display==='block'||(!ativo()&&(new Date()).getTime()-parado<20000)){setTimeout(versao,60000);return;}location.replace(location.pathname+'?v='+m[1]);};
